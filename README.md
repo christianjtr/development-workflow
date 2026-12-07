@@ -14,6 +14,7 @@ It covers:
 - Project continuity files: `MEMORY.md`, `HANDOFF.md`, ADRs and lightweight decision records.
 - Non-overlapping ownership for parallel agents and worktrees.
 - Human-in-the-loop at plan (non-trivial work), irreversible decisions, and before every commit; push, merge and deploy need separate approval.
+- Research for examples when the approach is unclear; pivot the approach only with approval.
 
 ## Workflow
 
@@ -28,6 +29,14 @@ sequenceDiagram
     User-->>Agent: go-ahead / change scope / stop
   end
   Agent->>Agent: Branch and implement
+  opt Research
+    Agent->>Agent: Examples in repo, then docs
+    Agent->>User: Findings
+  end
+  alt Pivot
+    Agent->>User: Why it failed, alternative
+    User-->>Agent: pivot / keep going / stop
+  end
   alt Irreversible
     Agent->>User: Ask before acting
     User-->>Agent: approve / stop
@@ -40,7 +49,7 @@ sequenceDiagram
   end
 ```
 
-A task is **trivial** when the change is already specified, one concern, and reversible with no open decision — then the plan step is skipped. Otherwise it is non-trivial. Irreversible means a new dependency, public-contract change, data deletion, or force-push. `ok` / `lgtm` / `sigue` are not commit approval.
+A task is **trivial** when the change is already specified, one concern, and reversible with no open decision — then the plan step is skipped. Otherwise it is non-trivial. **Research** looks for examples (this repo, then docs) without changing direction. A **pivot** changes the implementation approach for the same outcome and re-enters the plan gate; `pivot` is approval, `ok` is not. Irreversible means a new dependency, public-contract change, data deletion, or force-push. `ok` / `lgtm` / `sigue` are not commit approval.
 
 ## Contents
 

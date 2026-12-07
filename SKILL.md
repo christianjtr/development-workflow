@@ -1,6 +1,6 @@
 ---
 name: development-workflow
-description: Establishes and follows a disciplined, human-reviewed workflow for software repository development. Use when planning or implementing code changes, organizing Git branches and Conventional Commits, coordinating parallel coding agents, maintaining project memory and handoffs, recording architecture decisions, or preparing changes for review.
+description: Establishes and follows a disciplined, human-reviewed workflow for software repository development. Use when planning or implementing code changes, researching examples, pivoting an implementation approach, organizing Git branches and Conventional Commits, coordinating parallel coding agents, maintaining project memory and handoffs, recording architecture decisions, or preparing changes for review.
 license: MIT
 metadata:
   version: "1.0.0"
@@ -21,6 +21,7 @@ The workflow combines:
 - Persistent project context, architecture decisions and operational handoffs.
 - Explicit ownership boundaries for parallel work.
 - Human-in-the-loop at plan (non-trivial work), irreversible decisions, and before every commit.
+- Research for examples when the approach is unclear; pivot the approach only with approval.
 
 The goal is not to maximize process or documentation. Apply only the structure that provides lasting value, and adapt to the repository's existing conventions rather than imposing unnecessary changes.
 
@@ -33,7 +34,7 @@ The goal is not to maximize process or documentation. Apply only the structure t
 5. Keep project context, decisions and handoffs accurate and distinct.
 6. Run and report only checks that were actually executed.
 7. Review the complete diff and report every changed, created and deleted file.
-8. For non-trivial tasks, wait for plan go-ahead. Stop before irreversible actions (new dependency, public-contract change, data deletion, force-push).
+8. For non-trivial tasks, wait for plan go-ahead. Stop before irreversible actions (new dependency, public-contract change, data deletion, force-push). Do not silently pivot the implementation approach.
 9. **Never stage or commit changes before the user has reviewed the files and approved the commit with the vocabulary in Section 8.** `ok`, `lgtm`, `sigue` and `go ahead` are not commit approval.
 10. Approval to commit does not imply approval to push, merge, release or deploy. Obtain separate authorization for those actions unless the user has explicitly established a standing policy.
 11. Never claim that work is complete while implementation, validation, documentation or review remains outstanding.
@@ -190,7 +191,7 @@ Before creating a branch:
 
 Do not switch branches or carry changes across branches in a way that risks losing or mixing work. Do not create a new branch automatically when the current branch is already dedicated to the task.
 
-Keep branches focused and short-lived. A `spike/` branch should produce findings documented in `docs/decisions/` and a recommendation to discard it or turn the learning into a separately scoped implementation task.
+Keep branches focused and short-lived. A `spike/` branch is a time-boxed throwaway investigation. Research (Section 6) looks for examples on the current task without a new branch. A spike should produce findings documented in `docs/decisions/` and a recommendation to discard it or turn the learning into a separately scoped implementation task.
 
 Prefer squash merges for small, self-contained tasks when consistent with repository practice. With squash merges the pull request title becomes the commit on `main`, so it must also follow Conventional Commits. Do not merge or push without authorization.
 
@@ -249,11 +250,15 @@ Guidelines:
 
 For non-trivial tasks (Section 8.1), write a short plan (objective, files, non-goals, small verifiable steps) and wait for go-ahead, a scope change, or stop. Trivial tasks skip this gate. Prefer vertical slices that deliver complete behavior across the necessary layers over disconnected layer-by-layer work.
 
-### Step 2 — Implement within scope
+### Step 2 — Research, implement, or pivot
 
-Follow the existing architecture and conventions. Prefer readable, explicit code, cohesive modules, clear domain boundaries, validation at external boundaries and the smallest justified dependency set.
+**Research** when the approach is unclear, similar code likely exists, or the user says `research`. Look for examples before inventing. Search order: this repository (similar modules, tests, conventions), then project docs and ADRs, then external docs or known examples. Time-box it. Report what you found and what you will copy or avoid. Do not start a rewrite from research alone.
+
+Then implement within scope. Follow the existing architecture and conventions. Prefer readable, explicit code, cohesive modules, clear domain boundaries, validation at external boundaries and the smallest justified dependency set.
 
 Avoid premature abstractions, speculative optimization, unnecessary frameworks, unrelated refactoring and scope expansion. If a larger issue is discovered, record it as separate follow-up work unless it blocks the task.
+
+A **pivot** is dropping the current implementation approach for a different one that still targets the same outcome. Do not silently rewrite. Present why the current approach failed, the alternative, and what to keep vs discard, then wait (Section 8.1). The user saying `pivot` or `pivot to <approach>` is approval to change approach. `ok` is not. Stay on the current branch unless the new approach needs a different ownership boundary.
 
 ### Step 3 — Validate
 
@@ -315,6 +320,8 @@ A task is **trivial** only when all of these hold:
 - No product or architecture decision is open.
 
 If any item fails, or you are unsure, the task is **non-trivial**: present a short plan (objective, files, non-goals) and wait for go-ahead, a scope change, or stop. Trivial tasks skip this gate.
+
+A pivot re-enters this gate: the outcome stays, the approach does not. Wait for `pivot` / `pivot to <approach>` / a new go-ahead. During work, `research` means look for examples now (Section 6); it is not a plan change.
 
 ### 8.2 Irreversible decision
 
