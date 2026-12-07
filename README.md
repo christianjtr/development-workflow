@@ -14,29 +14,29 @@ It covers:
 ## Workflow
 
 ```mermaid
-flowchart TD
-  inspect[Inspect repo, memory, git] --> nontrivial{Non-trivial?}
-  nontrivial -->|yes| plan[Short plan: objective, files, non-goals]
-  plan --> planGate{Human: go-ahead?}
-  planGate -->|stop| stop[Stop]
-  planGate -->|change scope| plan
-  planGate -->|go| work
-  nontrivial -->|no| work[Branch and implement]
-  work --> irreversible{Irreversible?}
-  irreversible -->|yes| irrGate{Human: approve?}
-  irrGate -->|no| stop
-  irrGate -->|yes| work
-  irreversible -->|no| validate[Validate]
-  validate --> review[Short review: diff --stat, files, tests, message]
-  review --> commitGate{Human: commit?}
-  commitGate -->|changes requested| work
-  commitGate -->|commit / except / split| commit[Commit]
-  commit --> pushGate{Human: push / merge?}
-  pushGate -->|not yet| done[Unintegrated]
-  pushGate -->|authorized| integrate[Push / merge]
+sequenceDiagram
+  actor User
+  participant Agent
+
+  Agent->>Agent: Inspect repo, memory, git
+  alt Non-trivial
+    Agent->>User: Short plan (objective, files, non-goals)
+    User-->>Agent: go-ahead / change scope / stop
+  end
+  Agent->>Agent: Branch and implement
+  alt Irreversible
+    Agent->>User: Ask before acting
+    User-->>Agent: approve / stop
+  end
+  Agent->>Agent: Validate
+  Agent->>User: Review (diff --stat, files, tests, message)
+  User-->>Agent: commit / except / split / changes requested
+  opt Push authorized
+    User-->>Agent: push / merge / deploy
+  end
 ```
 
-Human gates are diamonds. Plan is skipped for trivial tasks. `ok` / `lgtm` / `sigue` are not commit approval. Irreversible means a new dependency, public-contract change, data deletion, or force-push.
+A task is **trivial** when the change is already specified, one concern, and reversible with no open decision — then the plan step is skipped. Otherwise it is non-trivial. Irreversible means a new dependency, public-contract change, data deletion, or force-push. `ok` / `lgtm` / `sigue` are not commit approval.
 
 ## Contents
 

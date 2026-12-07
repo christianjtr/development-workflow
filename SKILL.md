@@ -50,7 +50,7 @@ Before starting a task:
 6. Identify existing user changes and clearly distinguish them from work performed for the current task.
 7. Report risks and optional suggestions to the user.
 
-For non-trivial tasks, define:
+For non-trivial tasks (Section 8.1), define:
 
 - Problem and expected outcome.
 - Scope and explicit non-goals.
@@ -247,7 +247,7 @@ Guidelines:
 
 ### Step 1 — Plan
 
-For non-trivial tasks, write a short plan (objective, files, non-goals, small verifiable steps) and wait for go-ahead, a scope change, or stop. Trivial tasks skip this gate. Prefer vertical slices that deliver complete behavior across the necessary layers over disconnected layer-by-layer work.
+For non-trivial tasks (Section 8.1), write a short plan (objective, files, non-goals, small verifiable steps) and wait for go-ahead, a scope change, or stop. Trivial tasks skip this gate. Prefer vertical slices that deliver complete behavior across the necessary layers over disconnected layer-by-layer work.
 
 ### Step 2 — Implement within scope
 
@@ -307,7 +307,14 @@ Three gates. Stop and wait at each. Do not continue past a gate on implied conse
 
 ### 8.1 Plan
 
-For non-trivial tasks, present a short plan: objective, files, non-goals. Wait for go-ahead, a scope change, or stop. Trivial tasks skip this gate.
+A task is **trivial** only when all of these hold:
+
+- The user already specified the exact change, or it is unambiguous from the request.
+- It is one concern (typically a few files in one module).
+- It does not add a dependency, change a public contract, migrate or delete data, or alter branching/release process.
+- No product or architecture decision is open.
+
+If any item fails, or you are unsure, the task is **non-trivial**: present a short plan (objective, files, non-goals) and wait for go-ahead, a scope change, or stop. Trivial tasks skip this gate.
 
 ### 8.2 Irreversible decision
 
