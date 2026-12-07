@@ -11,6 +11,33 @@ It covers:
 - Non-overlapping ownership for parallel agents and worktrees.
 - Human-in-the-loop at plan (non-trivial work), irreversible decisions, and before every commit; push, merge and deploy need separate approval.
 
+## Workflow
+
+```mermaid
+flowchart TD
+  inspect[Inspect repo, memory, git] --> nontrivial{Non-trivial?}
+  nontrivial -->|yes| plan[Short plan: objective, files, non-goals]
+  plan --> planGate{Human: go-ahead?}
+  planGate -->|stop| stop[Stop]
+  planGate -->|change scope| plan
+  planGate -->|go| work
+  nontrivial -->|no| work[Branch and implement]
+  work --> irreversible{Irreversible?}
+  irreversible -->|yes| irrGate{Human: approve?}
+  irrGate -->|no| stop
+  irrGate -->|yes| work
+  irreversible -->|no| validate[Validate]
+  validate --> review[Short review: diff --stat, files, tests, message]
+  review --> commitGate{Human: commit?}
+  commitGate -->|changes requested| work
+  commitGate -->|commit / except / split| commit[Commit]
+  commit --> pushGate{Human: push / merge?}
+  pushGate -->|not yet| done[Unintegrated]
+  pushGate -->|authorized| integrate[Push / merge]
+```
+
+Human gates are diamonds. Plan is skipped for trivial tasks. `ok` / `lgtm` / `sigue` are not commit approval. Irreversible means a new dependency, public-contract change, data deletion, or force-push.
+
 ## Contents
 
 ```text
