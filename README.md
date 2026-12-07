@@ -67,6 +67,18 @@ references/HANDOFF-template.md    # Operational handoff checkpoint
 
 ## Install
 
+### With the skills CLI
+
+Install the latest version from the default branch:
+
+```sh
+npx skills add christianjtr/development-workflow
+```
+
+To pin a release, append its Git tag to the repository name, for example `@vX.Y.Z`.
+
+### Manual installation
+
 Clone once into the shared `.agents/skills` folder, then link it for the agents that use a different folder.
 
 | Agent | Global folder | Project folder |
@@ -116,10 +128,6 @@ rm -rf ~/.agents/skills/development-workflow        # uninstall, then remove the
 ## Usage
 
 Agents load the skill automatically when a task matches its description (planning or implementing changes, branching, commits, handoffs, decisions, review). You can also ask for it by name, for example `/development-workflow` in Claude Code.
-
-## Version
-
-1.0.0
 
 ## License
 
