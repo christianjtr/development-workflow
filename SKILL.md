@@ -1,12 +1,12 @@
 ---
-name: repo-development-workflow
+name: development-workflow
 description: Establishes and follows a disciplined, human-reviewed workflow for software repository development. Use when planning or implementing code changes, organizing Git branches and Conventional Commits, coordinating parallel coding agents, maintaining project memory and handoffs, recording architecture decisions, or preparing changes for review.
 metadata:
   version: "1.0.0"
   category: engineering-workflow
 ---
 
-# Repository Development Workflow
+# Development Workflow
 
 ## Purpose
 

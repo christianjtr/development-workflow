@@ -1,4 +1,4 @@
-# repo-development-workflow
+# development-workflow
 
 An [Agent Skill](https://agentskills.io) that gives coding agents a consistent, human-reviewed workflow for repository development, reusable across projects. It works with any agent that supports `SKILL.md` skills, such as Claude Code, Codex, OpenCode and Antigravity.
 
@@ -34,12 +34,12 @@ Clone once into the shared `.agents/skills` folder, then link it for the agents 
 ### For all your projects
 
 ```sh
-git clone https://github.com/christianjtr/repo-development-workflow.git ~/.agents/skills/repo-development-workflow
+git clone https://github.com/christianjtr/development-workflow.git ~/.agents/skills/development-workflow
 
 # Claude Code
-mkdir -p ~/.claude/skills && ln -s ~/.agents/skills/repo-development-workflow ~/.claude/skills/repo-development-workflow
+mkdir -p ~/.claude/skills && ln -s ~/.agents/skills/development-workflow ~/.claude/skills/development-workflow
 # Antigravity
-mkdir -p ~/.gemini/config/skills && ln -s ~/.agents/skills/repo-development-workflow ~/.gemini/config/skills/repo-development-workflow
+mkdir -p ~/.gemini/config/skills && ln -s ~/.agents/skills/development-workflow ~/.gemini/config/skills/development-workflow
 ```
 
 Skip the links for agents you don't use.
@@ -49,10 +49,10 @@ Skip the links for agents you don't use.
 Run from the project root:
 
 ```sh
-git clone https://github.com/christianjtr/repo-development-workflow.git .agents/skills/repo-development-workflow
+git clone https://github.com/christianjtr/development-workflow.git .agents/skills/development-workflow
 
 # Claude Code
-mkdir -p .claude/skills && ln -s ../../.agents/skills/repo-development-workflow .claude/skills/repo-development-workflow
+mkdir -p .claude/skills && ln -s ../../.agents/skills/development-workflow .claude/skills/development-workflow
 ```
 
 To share it with everyone working on the project, commit it without its `.git` folder, or add it as a git submodule.
@@ -60,13 +60,13 @@ To share it with everyone working on the project, commit it without its `.git` f
 ### Update / uninstall
 
 ```sh
-git -C ~/.agents/skills/repo-development-workflow pull   # update
-rm -rf ~/.agents/skills/repo-development-workflow        # uninstall, then remove the links
+git -C ~/.agents/skills/development-workflow pull   # update
+rm -rf ~/.agents/skills/development-workflow        # uninstall, then remove the links
 ```
 
 ## Usage
 
-Agents load the skill automatically when a task matches its description (planning or implementing changes, branching, commits, handoffs, decisions, review). You can also ask for it by name, for example `/repo-development-workflow` in Claude Code.
+Agents load the skill automatically when a task matches its description (planning or implementing changes, branching, commits, handoffs, decisions, review). You can also ask for it by name, for example `/development-workflow` in Claude Code.
 
 ## Version
 
