@@ -76,6 +76,7 @@ Clone once into the shared `.agents/skills` folder, then link it for the agents 
 ### For all your projects
 
 ```sh
+mkdir -p ~/.agents/skills
 git clone https://github.com/christianjtr/development-workflow.git ~/.agents/skills/development-workflow
 
 # Claude Code
@@ -91,6 +92,7 @@ Skip the links for agents you don't use.
 Run from the project root:
 
 ```sh
+mkdir -p .agents/skills
 git clone https://github.com/christianjtr/development-workflow.git .agents/skills/development-workflow
 
 # Claude Code
@@ -100,6 +102,8 @@ mkdir -p .claude/skills && ln -s ../../.agents/skills/development-workflow .clau
 To share it with everyone working on the project, commit it without its `.git` folder, or add it as a git submodule.
 
 ### Update / uninstall
+
+Before uninstalling, check for local changes or custom files in the skill directory; the command below permanently deletes them.
 
 ```sh
 git -C ~/.agents/skills/development-workflow pull   # update
