@@ -1,0 +1,374 @@
+---
+name: repo-development-workflow
+description: Establishes and follows a disciplined, human-reviewed workflow for software repository development. Use when planning or implementing code changes, organizing Git branches and Conventional Commits, coordinating parallel coding agents, maintaining project memory and handoffs, recording architecture decisions, or preparing changes for review.
+metadata:
+  version: "1.0.0"
+  category: engineering-workflow
+---
+
+# Repository Development Workflow
+
+## Purpose
+
+Use this skill to make repository work incremental, traceable, maintainable and safe across coding sessions and coding agents.
+
+The workflow combines:
+
+- Lightweight Trunk-Based Development with short-lived branches.
+- GitHub Flow for review and integration.
+- Conventional Commits for a readable Git history.
+- Persistent project context, architecture decisions and operational handoffs.
+- Explicit ownership boundaries for parallel work.
+- Human review and approval before any commit.
+
+The goal is not to maximize process or documentation. Apply only the structure that provides lasting value, and adapt to the repository's existing conventions rather than imposing unnecessary changes.
+
+## Non-negotiable rules
+
+1. Inspect the repository and Git state before making changes.
+2. Preserve all pre-existing user changes. Never overwrite, discard, reset, clean, stash, rebase or amend work unless explicitly authorized.
+3. Keep each branch and task focused on one coherent deliverable.
+4. Do not create overlapping parallel work. Agree on shared contracts and file ownership first.
+5. Keep project context, decisions and handoffs accurate and distinct.
+6. Run and report only checks that were actually executed.
+7. Review the complete diff and report every changed, created and deleted file.
+8. **Never stage or commit changes before the user has reviewed the files and explicitly approved the commit.**
+9. Approval to commit does not imply approval to push, merge, release or deploy. Obtain separate authorization for those actions unless the user has explicitly established a standing policy.
+10. Never claim that work is complete while implementation, validation, documentation or review remains outstanding.
+
+## 1. Repository discovery and task intake
+
+Before starting a task:
+
+1. Read the repository's primary agent instructions, such as `AGENTS.md`, `CLAUDE.md` or equivalent. Do not create competing instruction files when an established one already serves this purpose.
+2. Read `MEMORY.md` and `HANDOFF.md` when they exist.
+3. Read relevant architecture documentation, ADRs and product/technical decisions.
+4. Inspect the current branch, working tree, recent history and existing branches.
+5. Inspect the affected modules, tests and established project conventions.
+6. Identify existing user changes and clearly distinguish them from work performed for the current task.
+7. Report risks and optional suggestions to the user.
+
+For non-trivial tasks, define:
+
+- Problem and expected outcome.
+- Scope and explicit non-goals.
+- Acceptance criteria.
+- Affected modules and files.
+- Dependencies and shared contracts.
+- Validation required.
+- Documentation or decision records that may need updating.
+
+Ask a clarifying question only when a missing decision prevents safe progress. Otherwise make a reasonable, reversible assumption, state it, and continue.
+
+## 2. Project documentation and continuity
+
+Use the following responsibilities when the repository needs persistent project documentation. Adapt paths and names to existing conventions.
+
+| File or area | Responsibility |
+|---|---|
+| `AGENTS.md` or existing equivalent | Stable instructions, architecture principles and repository conventions |
+| `MEMORY.md` | Durable project context and current implementation state |
+| `HANDOFF.md` | Operational checkpoint: current work, remaining tasks and next action |
+| `docs/adr/` | Significant architecture decisions and their history |
+| `docs/decisions/` | Product, UX and technical decisions that do not need a full ADR |
+| `docs/architecture/` | Current architecture, contracts and important flows |
+| `docs/roadmap/` | Planned milestones and workstreams |
+
+Do not create all of these files mechanically. Establish only the documentation structure that is useful for the project, and avoid duplicating information.
+
+### 2.1 Project instructions
+
+Keep repository-wide agent instructions stable and concise. Include coding conventions, architecture boundaries, testing commands, Git rules and documentation expectations. Do not use the instruction file as a task diary or a copy of the project memory.
+
+### 2.2 `MEMORY.md`
+
+Maintain durable context that a new session or agent needs to understand the project:
+
+- Product purpose, scope and non-goals.
+- Current architecture and important module responsibilities.
+- Current milestone and implementation status.
+- Established technology and design constraints.
+- Links to accepted ADRs and relevant decisions.
+- Useful development and validation commands.
+- Known limitations and unresolved questions.
+
+This is a repository file, distinct from any agent-specific memory store. Keep it concise and current. Do not use it as a commit history, chronological activity log or duplicate roadmap. Update it when project-level context or implementation state materially changes.
+
+### 2.3 `HANDOFF.md`
+
+Maintain one current operational handoff. Update it after meaningful work, before ending a session, when work is interrupted, or when blockers/dependencies change.
+
+During parallel work, only the coordinating agent or integrator updates `HANDOFF.md`. Each workstream reports its status in its pull request description or to the coordinator, so parallel branches never edit the same file.
+
+The handoff must state:
+
+- Current milestone, task and branch.
+- Work completed and important files changed.
+- Remaining work, prioritized and actionable.
+- Blockers, dependencies and decisions requiring user input.
+- Validation performed and actual results.
+- Git state: modified, untracked and uncommitted files.
+- Review/approval status.
+- One specific recommended next action.
+
+A handoff is not a retrospective or a duplicate memory file. Preserve unfinished work explicitly. Never imply that uncommitted or unintegrated work has been merged. If there is no remaining implementation work, state the actual next gate, such as human review or integration.
+
+A template is available at `references/HANDOFF-template.md`.
+
+### 2.4 Architecture Decision Records
+
+Create a numbered ADR (`docs/adr/NNNN-short-title.md`) for consequential, cross-cutting or difficult-to-reverse architectural decisions. Typical examples include system boundaries, persistence, event contracts, telemetry ingestion, security models or major technology choices.
+
+Each ADR should record context, options considered, decision, consequences/trade-offs, status and related records. Use statuses such as `Proposed`, `Accepted`, `Superseded` and `Deprecated`.
+
+Do not silently rewrite an accepted decision. When the direction changes, create a new ADR and link the superseded record.
+
+Use `references/ADR-template.md` when creating an ADR.
+
+### 2.5 Product and technical decisions
+
+Use lightweight numbered decision records (`docs/decisions/NNNN-short-title.md`) for meaningful product, UX or implementation choices that do not require a full ADR. Examples include terminology, user-facing behavior, feature boundaries, interaction patterns or visual identity rules.
+
+Keep records concise. Record the context, decision, rationale and consequences. Do not record trivial implementation details that are already clear from code.
+
+Use `references/DECISION-template.md` when useful.
+
+## 3. Branching strategy
+
+Use lightweight Trunk-Based Development combined with GitHub Flow:
+
+- Treat `main` as the primary integration branch and keep it in a working state.
+- Use short-lived branches for coherent tasks.
+- Integrate completed work frequently after review and validation.
+- Avoid permanent `develop`, `release` or other long-lived branches unless the repository genuinely requires them.
+- Respect the repository's existing workflow if it differs for a valid reason; document material changes before adopting a new model.
+
+### 3.1 Branch naming
+
+Use:
+
+`<type>/<domain>/<short-description>`
+
+Recommended types:
+
+- `feat/` — new functionality.
+- `fix/` — bug fixes.
+- `refactor/` — structural changes without intended behavior changes.
+- `docs/` — documentation-only work.
+- `test/` — test additions or changes.
+- `chore/` — maintenance and tooling.
+- `perf/` — performance improvements.
+- `build/` — build and dependency configuration.
+- `ci/` — CI/CD changes.
+- `spike/` — time-boxed investigation or proof of concept.
+
+Examples:
+
+```text
+feat/workspace/agent-avatar-system
+feat/ingestion/otlp-receiver
+fix/traces/parent-span-correlation
+refactor/domain/agent-identity
+test/ingestion/otlp-validation
+docs/architecture/event-model
+spike/visualization/animation-performance
+```
+
+Keep names lowercase, descriptive and scoped. The domain should identify the area of ownership, not repeat the entire task description. Use the same value as the Conventional Commit scope (Section 5).
+
+### 3.2 Branch lifecycle
+
+Before creating a branch:
+
+1. Check the current branch and working tree.
+2. Identify existing changes and active branches.
+3. Confirm the task's ownership boundary and affected modules.
+4. Identify dependencies and shared contracts.
+5. Create the branch from the appropriate up-to-date base only when the working state permits it.
+
+Do not switch branches or carry changes across branches in a way that risks losing or mixing work. Do not create a new branch automatically when the current branch is already dedicated to the task.
+
+Keep branches focused and short-lived. A `spike/` branch should produce findings documented in `docs/decisions/` and a recommendation to discard it or turn the learning into a separately scoped implementation task.
+
+Prefer squash merges for small, self-contained tasks when consistent with repository practice. With squash merges the pull request title becomes the commit on `main`, so it must also follow Conventional Commits. Do not merge or push without authorization.
+
+## 4. Parallel work and non-overlapping ownership
+
+Parallelize only when tasks are genuinely independent.
+
+Before delegating work to multiple agents or workstreams, define for each one:
+
+- Task identifier and outcome.
+- Responsible agent/workstream.
+- Owned modules and files.
+- Explicit files or areas that must not be changed.
+- Shared interfaces and contracts.
+- Dependencies and integration order.
+- Acceptance criteria and validation.
+- Branch name.
+
+Agree on shared domain types, API contracts and foundational interfaces before parallel implementation begins. Integrate foundational work before dependent work.
+
+Use separate Git worktrees when concurrent work is necessary and supported. Do not have multiple agents edit the same files or shared contracts concurrently. Avoid stacked branches unless there is a clear dependency and the relationship is documented.
+
+If a conflict or unplanned dependency appears, stop the overlapping work, identify the ownership boundary, agree on the interface or sequence, update the handoff, and then resume.
+
+## 5. Conventional Commits
+
+Use the Conventional Commits format:
+
+`<type>(<scope>): <description>`
+
+Examples:
+
+```text
+feat(workspace): add animated agent avatars
+feat(ingestion): implement OTLP trace receiver
+fix(traces): preserve parent span relationships
+refactor(domain): separate agent identity from telemetry
+test(ingestion): cover invalid payloads
+docs(architecture): document telemetry ingestion flow
+chore(deps): update development dependencies
+perf(workspace): reduce unnecessary animation updates
+```
+
+Guidelines:
+
+- Use the branch types from Section 3.1, except `spike`, and the branch domain as the scope.
+- Write descriptions in the imperative mood and keep them specific.
+- Keep each commit logically cohesive.
+- Do not combine unrelated features, fixes, refactors or documentation changes.
+- Avoid vague messages such as `update`, `misc`, `fix stuff` or `changes`.
+- Mark breaking changes with `!` and include a `BREAKING CHANGE:` footer when appropriate.
+
+## 6. Implementation workflow
+
+### Step 1 — Plan
+
+For non-trivial tasks, write a short plan with small, verifiable steps. Prefer vertical slices that deliver complete behavior across the necessary layers over disconnected layer-by-layer work.
+
+### Step 2 — Implement within scope
+
+Follow the existing architecture and conventions. Prefer readable, explicit code, cohesive modules, clear domain boundaries, validation at external boundaries and the smallest justified dependency set.
+
+Avoid premature abstractions, speculative optimization, unnecessary frameworks, unrelated refactoring and scope expansion. If a larger issue is discovered, record it as separate follow-up work unless it blocks the task.
+
+### Step 3 — Validate
+
+Run applicable checks, which may include:
+
+- Relevant unit and integration tests.
+- Type checking.
+- Linting and formatting.
+- Build checks.
+- Relevant end-to-end or manual flow checks.
+
+Add tests for new behavior and important edge cases. Do not weaken or remove tests just to make a change pass. Report checks as `passed`, `failed`, `not run` or `blocked`; never claim a check passed if it was not run.
+
+### Step 4 — Update documentation and handoff
+
+Update architecture documents, ADRs, product decisions, memory and roadmap only when the work materially affects them. Update `HANDOFF.md` with the actual implementation, remaining tasks, validation and Git state.
+
+### Step 5 — Review the complete change set
+
+Inspect the complete working-tree diff, including untracked files. Check for:
+
+- Unrelated or accidental changes.
+- Generated files or local artifacts that should not be included.
+- Secrets, credentials or sensitive data.
+- Debug code and temporary workarounds.
+- Missing tests or documentation.
+- Changes that violate existing decisions or public contracts.
+
+## 7. Scope and decision discipline
+
+Before adding a dependency, abstraction or architectural pattern, evaluate:
+
+1. What concrete problem does it solve?
+2. Can the existing stack solve it adequately?
+3. What complexity and maintenance burden does it introduce?
+4. Does it align with accepted decisions?
+5. Is the choice reversible?
+6. Does it warrant an ADR or lightweight decision record?
+
+Not every code choice needs a decision document. Record only decisions with lasting impact or meaningful trade-offs.
+
+If implementation appears to conflict with an accepted decision, surface the conflict and recommend a resolution. Do not silently override the decision.
+
+Keep changes aligned with the product's documented goals and non-goals.
+
+## 8. Mandatory human review before commits
+
+**The user reviews files before every commit. This is a hard approval gate, not an optional recommendation.**
+
+After implementation, validation and documentation updates:
+
+1. Run `git status` and identify all modified, deleted and untracked files.
+2. Inspect the full diff, including new files (which may need explicit file reads because untracked files are not shown in an ordinary diff).
+3. Separate changes made for the current task from pre-existing user changes.
+4. Check for secrets, unrelated edits and generated artifacts.
+5. Update `HANDOFF.md`.
+6. Present a review summary containing:
+   - Objective and implementation summary.
+   - Every changed, created and deleted file, with its purpose.
+   - Important behavior or API changes.
+   - Validation commands and actual results.
+   - Known limitations, failures and remaining work.
+   - Proposed Conventional Commit message.
+   - Current branch and working-tree status.
+
+Then stop and wait for explicit user approval to commit. Do not stage files, create a commit, amend a commit, rebase, merge or push while waiting.
+
+### After approval
+
+1. Stage only the exact files the user reviewed and approved.
+2. Inspect the staged file list and staged diff.
+3. Confirm the staged diff matches the reviewed changes and contains no unrelated work.
+4. If the staged content differs materially from what was reviewed, stop and request a new review.
+5. Create the approved Conventional Commit.
+6. Verify the resulting commit and Git status.
+7. Report the commit hash and any outstanding items. Do not write the hash into `HANDOFF.md`: a commit cannot contain its own hash, and editing the file afterwards leaves an unreviewed change. `HANDOFF.md` was already updated in step 5 of the review.
+
+Approval to commit applies only to the reviewed change set. If additional changes are made after approval, review them separately. Push, merge, release and deployment require separate authorization unless a standing instruction explicitly permits them.
+
+## 9. Handoff and user-visible completion report
+
+At the end of a meaningful task or session, provide a concise report with these sections:
+
+### Completed
+What was implemented and what remains incomplete.
+
+### Files changed
+Created, modified and deleted files, grouped by purpose.
+
+### Validation
+Checks actually executed and their results. Identify checks not run.
+
+### Remaining work
+Remaining work, prioritized. Include blockers and decisions needed from the user.
+
+### Recommended next action
+One specific, actionable next step with its dependencies.
+
+### Git status
+Current branch, working-tree state, review status, commit hash if one exists, and whether integration remains outstanding.
+
+Keep the report consistent with `HANDOFF.md`. Do not say simply "done" when work is awaiting review, uncommitted or unintegrated.
+
+## 10. Definition of done
+
+The last three `HANDOFF.md` statuses are defined as follows.
+
+A task is **Implementation complete** when:
+
+- Acceptance criteria are met.
+- Relevant validation has been run and results reported.
+- The complete change set has been inspected.
+- Required documentation and handoff are updated.
+- Remaining work and limitations are explicit.
+
+A task is **Committed** only after the user has reviewed and approved the exact change set and the commit has been created successfully.
+
+A task is **Integrated** only after the approved branch has been merged or otherwise integrated through the repository's authorized process.
+
+Keep these statuses distinct in all reports.
