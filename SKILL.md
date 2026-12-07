@@ -1,6 +1,7 @@
 ---
 name: development-workflow
 description: Establishes and follows a disciplined, human-reviewed workflow for software repository development. Use when planning or implementing code changes, organizing Git branches and Conventional Commits, coordinating parallel coding agents, maintaining project memory and handoffs, recording architecture decisions, or preparing changes for review.
+license: MIT
 metadata:
   version: "1.0.0"
   category: engineering-workflow
@@ -19,7 +20,7 @@ The workflow combines:
 - Conventional Commits for a readable Git history.
 - Persistent project context, architecture decisions and operational handoffs.
 - Explicit ownership boundaries for parallel work.
-- Human review and approval before any commit.
+- Human-in-the-loop at plan (non-trivial work), irreversible decisions, and before every commit.
 
 The goal is not to maximize process or documentation. Apply only the structure that provides lasting value, and adapt to the repository's existing conventions rather than imposing unnecessary changes.
 
@@ -32,9 +33,10 @@ The goal is not to maximize process or documentation. Apply only the structure t
 5. Keep project context, decisions and handoffs accurate and distinct.
 6. Run and report only checks that were actually executed.
 7. Review the complete diff and report every changed, created and deleted file.
-8. **Never stage or commit changes before the user has reviewed the files and explicitly approved the commit.**
-9. Approval to commit does not imply approval to push, merge, release or deploy. Obtain separate authorization for those actions unless the user has explicitly established a standing policy.
-10. Never claim that work is complete while implementation, validation, documentation or review remains outstanding.
+8. For non-trivial tasks, wait for plan go-ahead. Stop before irreversible actions (new dependency, public-contract change, data deletion, force-push).
+9. **Never stage or commit changes before the user has reviewed the files and approved the commit with the vocabulary in Section 8.** `ok`, `lgtm`, `sigue` and `go ahead` are not commit approval.
+10. Approval to commit does not imply approval to push, merge, release or deploy. Obtain separate authorization for those actions unless the user has explicitly established a standing policy.
+11. Never claim that work is complete while implementation, validation, documentation or review remains outstanding.
 
 ## 1. Repository discovery and task intake
 
@@ -96,7 +98,7 @@ This is a repository file, distinct from any agent-specific memory store. Keep i
 
 ### 2.3 `HANDOFF.md`
 
-Maintain one current operational handoff. Update it after meaningful work, before ending a session, when work is interrupted, or when blockers/dependencies change.
+Maintain one current operational handoff. Update it when pausing a session, when work is interrupted or blocked, or after a commit if operational state changed. Do not update it just to prepare a commit review; put that status in the review message.
 
 During parallel work, only the coordinating agent or integrator updates `HANDOFF.md`. Each workstream reports its status in its pull request description or to the coordinator, so parallel branches never edit the same file.
 
@@ -245,7 +247,7 @@ Guidelines:
 
 ### Step 1 — Plan
 
-For non-trivial tasks, write a short plan with small, verifiable steps. Prefer vertical slices that deliver complete behavior across the necessary layers over disconnected layer-by-layer work.
+For non-trivial tasks, write a short plan (objective, files, non-goals, small verifiable steps) and wait for go-ahead, a scope change, or stop. Trivial tasks skip this gate. Prefer vertical slices that deliver complete behavior across the necessary layers over disconnected layer-by-layer work.
 
 ### Step 2 — Implement within scope
 
@@ -265,9 +267,9 @@ Run applicable checks, which may include:
 
 Add tests for new behavior and important edge cases. Do not weaken or remove tests just to make a change pass. Report checks as `passed`, `failed`, `not run` or `blocked`; never claim a check passed if it was not run.
 
-### Step 4 — Update documentation and handoff
+### Step 4 — Update documentation
 
-Update architecture documents, ADRs, product decisions, memory and roadmap only when the work materially affects them. Update `HANDOFF.md` with the actual implementation, remaining tasks, validation and Git state.
+Update architecture documents, ADRs, product decisions, memory and roadmap only when the work materially affects them. Do not update `HANDOFF.md` just to prepare a commit review.
 
 ### Step 5 — Review the complete change set
 
@@ -297,27 +299,41 @@ If implementation appears to conflict with an accepted decision, surface the con
 
 Keep changes aligned with the product's documented goals and non-goals.
 
-## 8. Mandatory human review before commits
+If the choice is a new dependency, a public-contract change, data deletion or another hard-to-reverse action, stop and wait (Section 8.2).
 
-**The user reviews files before every commit. This is a hard approval gate, not an optional recommendation.**
+## 8. Human-in-the-loop
 
-After implementation, validation and documentation updates:
+Three gates. Stop and wait at each. Do not continue past a gate on implied consent.
+
+### 8.1 Plan
+
+For non-trivial tasks, present a short plan: objective, files, non-goals. Wait for go-ahead, a scope change, or stop. Trivial tasks skip this gate.
+
+### 8.2 Irreversible decision
+
+Stop before adding a dependency, changing a public contract, deleting data, force-pushing, or any other hard-to-reverse action. Reversible choices: assume, state, continue.
+
+### 8.3 Commit
+
+**The user reviews files before every commit. This is a hard approval gate.**
+
+After implementation and validation:
 
 1. Run `git status` and identify all modified, deleted and untracked files.
-2. Inspect the full diff, including new files (which may need explicit file reads because untracked files are not shown in an ordinary diff).
-3. Separate changes made for the current task from pre-existing user changes.
+2. Inspect the full diff, including new files (untracked files are not shown in an ordinary diff).
+3. Separate current-task changes from pre-existing user changes.
 4. Check for secrets, unrelated edits and generated artifacts.
-5. Update `HANDOFF.md`.
-6. Present a review summary containing:
-   - Objective and implementation summary.
-   - Every changed, created and deleted file, with its purpose.
-   - Important behavior or API changes.
-   - Validation commands and actual results.
-   - Known limitations, failures and remaining work.
-   - Proposed Conventional Commit message.
-   - Current branch and working-tree status.
+5. Present a short review: `git diff --stat`, every changed/created/deleted file with its purpose, validation actually run, proposed Conventional Commit message, branch. The full diff belongs in the user's editor, not in chat.
 
-Then stop and wait for explicit user approval to commit. Do not stage files, create a commit, amend a commit, rebase, merge or push while waiting.
+Then stop. Do not stage, commit, amend, rebase, merge or push while waiting.
+
+Commit approval vocabulary:
+
+- `commit` / `commit as proposed` — commit the reviewed set
+- `commit except <files>` — omit those files and commit
+- `split` — more than one commit; do not make a single commit
+- `changes requested: …` — do not commit
+- `ok`, `lgtm`, `sigue`, `go ahead` — **not** commit approval
 
 ### After approval
 
@@ -327,9 +343,11 @@ Then stop and wait for explicit user approval to commit. Do not stage files, cre
 4. If the staged content differs materially from what was reviewed, stop and request a new review.
 5. Create the approved Conventional Commit.
 6. Verify the resulting commit and Git status.
-7. Report the commit hash and any outstanding items. Do not write the hash into `HANDOFF.md`: a commit cannot contain its own hash, and editing the file afterwards leaves an unreviewed change. `HANDOFF.md` was already updated in step 5 of the review.
+7. Report the commit hash. Do not write it into `HANDOFF.md`. Update `HANDOFF.md` only when pausing, blocked, or operational state changed — and treat that edit as a new change.
 
 Approval to commit applies only to the reviewed change set. If additional changes are made after approval, review them separately. Push, merge, release and deployment require separate authorization unless a standing instruction explicitly permits them.
+
+A repository may set a standing policy in its agent instructions, for example: `HITL: ask before commit. "commit" is approval. Push only when I say push.`
 
 ## 9. Handoff and user-visible completion report
 
@@ -353,7 +371,7 @@ One specific, actionable next step with its dependencies.
 ### Git status
 Current branch, working-tree state, review status, commit hash if one exists, and whether integration remains outstanding.
 
-Keep the report consistent with `HANDOFF.md`. Do not say simply "done" when work is awaiting review, uncommitted or unintegrated.
+If `HANDOFF.md` was updated, keep the report consistent with it. Do not say simply "done" when work is awaiting review, uncommitted or unintegrated.
 
 ## 10. Definition of done
 
@@ -364,7 +382,7 @@ A task is **Implementation complete** when:
 - Acceptance criteria are met.
 - Relevant validation has been run and results reported.
 - The complete change set has been inspected.
-- Required documentation and handoff are updated.
+- Required documentation is updated. `HANDOFF.md` only if pausing, blocked, or operational state changed.
 - Remaining work and limitations are explicit.
 
 A task is **Committed** only after the user has reviewed and approved the exact change set and the commit has been created successfully.

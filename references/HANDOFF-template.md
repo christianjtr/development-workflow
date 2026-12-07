@@ -1,6 +1,6 @@
 # Development Handoff
 
-> Update this document at the end of meaningful work, before pausing a session, or when blockers or dependencies change.
+> Update this document when pausing a session, when blocked, or after a commit if operational state changed. Do not update it just to prepare a commit review.
 
 ## Current context
 

@@ -9,12 +9,13 @@ It covers:
 - Conventional Commits, using the branch domain as the commit scope.
 - Project continuity files: `MEMORY.md`, `HANDOFF.md`, ADRs and lightweight decision records.
 - Non-overlapping ownership for parallel agents and worktrees.
-- A mandatory human review gate before every commit; push, merge and deploy need separate approval.
+- Human-in-the-loop at plan (non-trivial work), irreversible decisions, and before every commit; push, merge and deploy need separate approval.
 
 ## Contents
 
 ```text
 SKILL.md                          # The skill: rules and workflow
+LICENSE                           # MIT
 references/ADR-template.md        # Architecture Decision Record
 references/DECISION-template.md   # Lightweight product/technical decision
 references/HANDOFF-template.md    # Operational handoff checkpoint
@@ -71,3 +72,7 @@ Agents load the skill automatically when a task matches its description (plannin
 ## Version
 
 1.0.0
+
+## License
+
+[MIT](LICENSE)
