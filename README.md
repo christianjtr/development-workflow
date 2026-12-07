@@ -2,6 +2,10 @@
 
 An [Agent Skill](https://agentskills.io) that gives coding agents a consistent, human-reviewed workflow for repository development, reusable across projects. It works with any agent that supports `SKILL.md` skills, such as Claude Code, Codex, OpenCode and Antigravity.
 
+<p align="center">
+  <img src="assets/development-workflow.jpeg" alt="Development workflow for coding agents: human-reviewed, consistent, reusable" width="350">
+</p>
+
 It covers:
 
 - Repository discovery and task intake before any change.
@@ -43,6 +47,7 @@ A task is **trivial** when the change is already specified, one concern, and rev
 ```text
 SKILL.md                          # The skill: rules and workflow
 LICENSE                           # MIT
+assets/development-workflow.jpeg  # README hero image
 references/ADR-template.md        # Architecture Decision Record
 references/DECISION-template.md   # Lightweight product/technical decision
 references/HANDOFF-template.md    # Operational handoff checkpoint
