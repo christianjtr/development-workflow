@@ -9,11 +9,11 @@ An [Agent Skill](https://agentskills.io) that gives coding agents a consistent, 
 It covers:
 
 - Repository discovery and task intake before any change.
-- Lightweight Trunk-Based Development + GitHub Flow, with `<type>/<domain>/<short-description>` branches.
-- Conventional Commits, using the branch domain as the commit scope.
+- Lightweight Trunk-Based Development + GitHub Flow, with a default `<type>/<domain>/<short-description>` branch pattern.
+- Conventional Commits as the default when a repository has no commit convention.
 - Project continuity files: `MEMORY.md`, `HANDOFF.md`, ADRs and lightweight decision records.
 - Non-overlapping ownership for parallel agents and worktrees.
-- Human-in-the-loop at plan (non-trivial work), irreversible decisions, and before every commit; push, merge and deploy need separate approval.
+- Clear decision gates for consequential choices and hard-to-reverse actions, plus review before every commit; push, merge and deploy need separate authorization.
 - Research for examples when the approach is unclear; pivot the approach only with approval.
 
 ## Workflow
@@ -24,9 +24,11 @@ sequenceDiagram
   participant Agent
 
   Agent->>Agent: Inspect repo, memory, git
-  alt Non-trivial
-    Agent->>User: Short plan (objective, files, non-goals)
-    User-->>Agent: go-ahead / change scope / stop
+  alt Consequential decision is unresolved
+    Agent->>User: Focused question and recommendation
+    User-->>Agent: decide / revise scope / stop
+  else Clear, reversible task
+    Agent->>Agent: State assumptions if useful, then proceed
   end
   Agent->>Agent: Branch and implement
   opt Research
@@ -37,7 +39,7 @@ sequenceDiagram
     Agent->>User: Why it failed, alternative
     User-->>Agent: pivot / keep going / stop
   end
-  alt Irreversible
+  alt Hard-to-reverse action is not authorized
     Agent->>User: Ask before acting
     User-->>Agent: approve / stop
   end
@@ -49,12 +51,13 @@ sequenceDiagram
   end
 ```
 
-A task is **trivial** when the change is already specified, one concern, and reversible with no open decision — then the plan step is skipped. Otherwise it is non-trivial. **Research** looks for examples (this repo, then docs) without changing direction. A **pivot** changes the implementation approach for the same outcome and re-enters the plan gate; `pivot` is approval, `ok` is not. Irreversible means a new dependency, public-contract change, data deletion, or force-push. `ok` / `lgtm` / `sigue` are not commit approval.
+A task follows the **routine path** when its outcome and scope are clear, no consequential decision is open, and the work is reversible; proceed without plan approval. Pause only for a missing decision that affects behavior, scope, security, data or architecture, or for a hard-to-reverse action the user has not authorized. Task size alone does not trigger a pause. Larger but fully specified work can get a brief plan without an extra approval round. **Research** looks for examples (this repo, then docs) without changing direction. A **pivot** changes the implementation approach for the same outcome and requires the user's decision. Before a commit, show the review and ask for explicit approval; `ok` / `lgtm` / `sigue` / `go ahead` alone are not approval. Push, merge and deploy need separate authorization.
 
 ## Contents
 
 ```text
 SKILL.md                          # The skill: rules and workflow
+CHANGELOG.md                      # Workflow decisions and notable changes
 LICENSE                           # MIT
 assets/development-workflow.jpeg  # README hero image
 references/ADR-template.md        # Architecture Decision Record

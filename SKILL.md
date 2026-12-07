@@ -17,10 +17,10 @@ The workflow combines:
 
 - Lightweight Trunk-Based Development with short-lived branches.
 - GitHub Flow for review and integration.
-- Conventional Commits for a readable Git history.
+- Conventional Commits as the default when a repository has no commit convention.
 - Persistent project context, architecture decisions and operational handoffs.
 - Explicit ownership boundaries for parallel work.
-- Human-in-the-loop at plan (non-trivial work), irreversible decisions, and before every commit.
+- Human-in-the-loop for unresolved consequential decisions, unauthorized hard-to-reverse actions and before every commit.
 - Research for examples when the approach is unclear; pivot the approach only with approval.
 
 The goal is not to maximize process or documentation. Apply only the structure that provides lasting value, and adapt to the repository's existing conventions rather than imposing unnecessary changes.
@@ -34,9 +34,9 @@ The goal is not to maximize process or documentation. Apply only the structure t
 5. Keep project context, decisions and handoffs accurate and distinct.
 6. Run and report only checks that were actually executed.
 7. Review the complete diff and report every changed, created and deleted file.
-8. For non-trivial tasks, wait for plan go-ahead. Stop before irreversible actions (new dependency, public-contract change, data deletion, force-push). Do not silently pivot the implementation approach.
+8. Pause for unresolved consequential decisions. Before a hard-to-reverse action (such as adding a dependency, changing a public contract, deleting data or force-pushing), get authorization unless the user's request already specifies that action and scope. Do not silently pivot the implementation approach.
 9. **Never stage or commit changes before the user has reviewed the files and approved the commit with the vocabulary in Section 8.** `ok`, `lgtm`, `sigue` and `go ahead` are not commit approval.
-10. Approval to commit does not imply approval to push, merge, release or deploy. Obtain separate authorization for those actions unless the user has explicitly established a standing policy.
+10. Approval to commit does not imply approval to push, merge, release or deploy. Each action needs explicit authorization; a specific user request or standing policy counts.
 11. Never claim that work is complete while implementation, validation, documentation or review remains outstanding.
 
 ## 1. Repository discovery and task intake
@@ -49,9 +49,9 @@ Before starting a task:
 4. Inspect the current branch, working tree, recent history and existing branches.
 5. Inspect the affected modules, tests and established project conventions.
 6. Identify existing user changes and clearly distinguish them from work performed for the current task.
-7. Report risks and optional suggestions to the user.
+7. Raise concrete, material risks. Include optional suggestions only when they are directly useful.
 
-For non-trivial tasks (Section 8.1), define:
+For larger tasks or when a pause is required (Section 8.1), define:
 
 - Problem and expected outcome.
 - Scope and explicit non-goals.
@@ -138,17 +138,17 @@ Use `references/DECISION-template.md` when useful.
 
 ## 3. Branching strategy
 
-Use lightweight Trunk-Based Development combined with GitHub Flow:
+When the repository has no established branching workflow, default to lightweight Trunk-Based Development combined with GitHub Flow:
 
 - Treat `main` as the primary integration branch and keep it in a working state.
 - Use short-lived branches for coherent tasks.
 - Integrate completed work frequently after review and validation.
 - Avoid permanent `develop`, `release` or other long-lived branches unless the repository genuinely requires them.
-- Respect the repository's existing workflow if it differs for a valid reason; document material changes before adopting a new model.
+- Follow the repository's established workflow. Change it only when the user requests a change, and document material changes before adopting a new model.
 
 ### 3.1 Branch naming
 
-Use:
+When the repository has no branch-naming convention, use:
 
 `<type>/<domain>/<short-description>`
 
@@ -177,7 +177,7 @@ docs/architecture/event-model
 spike/visualization/animation-performance
 ```
 
-Keep names lowercase, descriptive and scoped. The domain should identify the area of ownership, not repeat the entire task description. Use the same value as the Conventional Commit scope (Section 5).
+Keep names lowercase, descriptive and scoped. The domain should identify the area of ownership, not repeat the entire task description. When the commit format has scopes, keep the branch domain and commit scope aligned.
 
 ### 3.2 Branch lifecycle
 
@@ -193,7 +193,7 @@ Do not switch branches or carry changes across branches in a way that risks losi
 
 Keep branches focused and short-lived. A `spike/` branch is a time-boxed throwaway investigation. Research (Section 6) looks for examples on the current task without a new branch. A spike should produce findings documented in `docs/decisions/` and a recommendation to discard it or turn the learning into a separately scoped implementation task.
 
-Prefer squash merges for small, self-contained tasks when consistent with repository practice. With squash merges the pull request title becomes the commit on `main`, so it must also follow Conventional Commits. Do not merge or push without authorization.
+Prefer squash merges for small, self-contained tasks when consistent with repository practice. With squash merges the pull request title becomes the commit on `main`, so it must follow the repository's commit convention (Conventional Commits by default). Do not merge or push without authorization.
 
 ## 4. Parallel work and non-overlapping ownership
 
@@ -218,7 +218,7 @@ If a conflict or unplanned dependency appears, stop the overlapping work, identi
 
 ## 5. Conventional Commits
 
-Use the Conventional Commits format:
+When the repository has no commit-message convention, default to Conventional Commits:
 
 `<type>(<scope>): <description>`
 
@@ -248,7 +248,7 @@ Guidelines:
 
 ### Step 1 — Plan
 
-For non-trivial tasks (Section 8.1), write a short plan (objective, files, non-goals, small verifiable steps) and wait for go-ahead, a scope change, or stop. Trivial tasks skip this gate. Prefer vertical slices that deliver complete behavior across the necessary layers over disconnected layer-by-layer work.
+For tasks that meet the pause criteria in Section 8.1, present the unresolved decision and wait for the user's answer. For larger but fully specified work, share a short plan and proceed; do not add an approval round just to restate the request. Routine tasks skip the plan. Prefer vertical slices that deliver complete behavior across the necessary layers over disconnected layer-by-layer work.
 
 ### Step 2 — Research, implement, or pivot
 
@@ -304,28 +304,29 @@ If implementation appears to conflict with an accepted decision, surface the con
 
 Keep changes aligned with the product's documented goals and non-goals.
 
-If the choice is a new dependency, a public-contract change, data deletion or another hard-to-reverse action, stop and wait (Section 8.2).
+If the choice involves a new dependency, public-contract change, data deletion or another hard-to-reverse action, follow the authorization gate in Section 8.2.
 
 ## 8. Human-in-the-loop
 
-Three gates. Stop and wait at each. Do not continue past a gate on implied consent.
+Three gates with explicit triggers. Pause only when a gate applies; do not infer consent where authorization is missing.
 
 ### 8.1 Plan
 
-A task is **trivial** only when all of these hold:
+A task follows the **routine path** when its requested outcome and scope are clear, it has no unresolved consequential decision, and the work is reversible. Proceed without a plan approval; state a low-risk assumption only when it helps the user.
 
-- The user already specified the exact change, or it is unambiguous from the request.
-- It is one concern (typically a few files in one module).
-- It does not add a dependency, change a public contract, migrate or delete data, or alter branching/release process.
-- No product or architecture decision is open.
+Pause and ask only for the missing decision when:
 
-If any item fails, or you are unsure, the task is **non-trivial**: present a short plan (objective, files, non-goals) and wait for go-ahead, a scope change, or stop. Trivial tasks skip this gate.
+- An unclear answer would change the user-visible behavior, scope, security, data handling or architecture.
+- A hard-to-reverse action is not already authorized (Section 8.2).
+- A pivot would change the approved implementation approach.
 
-A pivot re-enters this gate: the outcome stays, the approach does not. Wait for `pivot` / `pivot to <approach>` / a new go-ahead. During work, `research` means look for examples now (Section 6); it is not a plan change.
+Task size or file count alone does not trigger a pause. For larger but fully specified work, share a brief plan and proceed. When pausing, ask only for the decision needed and give a concise recommendation; do not ask again for a decision the user has already made.
+
+A pivot re-enters this gate: the outcome stays, the approach does not. Present why the current approach failed and the alternative, then wait for the user's decision. During work, `research` means look for examples now (Section 6); it is not a plan change.
 
 ### 8.2 Irreversible decision
 
-Stop before adding a dependency, changing a public contract, deleting data, force-pushing, or any other hard-to-reverse action. Reversible choices: assume, state, continue.
+Before adding a dependency, changing a public contract, deleting or migrating data, force-pushing, or taking another hard-to-reverse action, pause unless the user's request already specifies that action and scope. A related or broad goal is not authorization for an unrequested hard-to-reverse choice. If the impact would exceed the requested scope, stop and ask.
 
 ### 8.3 Commit
 
@@ -337,7 +338,7 @@ After implementation and validation:
 2. Inspect the full diff, including new files (untracked files are not shown in an ordinary diff).
 3. Separate current-task changes from pre-existing user changes.
 4. Check for secrets, unrelated edits and generated artifacts.
-5. Present a short review: `git diff --stat`, every changed/created/deleted file with its purpose, validation actually run, proposed Conventional Commit message, branch. The full diff belongs in the user's editor, not in chat.
+5. Present a short review: `git diff --stat`, every changed/created/deleted file with its purpose, validation actually run, a proposed commit message that follows the repository's convention, and the branch. Tell the user exactly how to approve the commit (for example, reply `commit`). The full diff belongs in the user's editor, not in chat.
 
 Then stop. Do not stage, commit, amend, rebase, merge or push while waiting.
 
@@ -355,17 +356,17 @@ Commit approval vocabulary:
 2. Inspect the staged file list and staged diff.
 3. Confirm the staged diff matches the reviewed changes and contains no unrelated work.
 4. If the staged content differs materially from what was reviewed, stop and request a new review.
-5. Create the approved Conventional Commit.
+5. Create the approved commit.
 6. Verify the resulting commit and Git status.
 7. Report the commit hash. Do not write it into `HANDOFF.md`. Update `HANDOFF.md` only when pausing, blocked, or operational state changed — and treat that edit as a new change.
 
-Approval to commit applies only to the reviewed change set. If additional changes are made after approval, review them separately. Push, merge, release and deployment require separate authorization unless a standing instruction explicitly permits them.
+Approval to commit applies only to the reviewed change set. If additional changes are made after approval, review them separately. Push, merge, release and deployment require authorization distinct from commit approval; a specific user request or standing instruction counts.
 
 A repository may set a standing policy in its agent instructions, for example: `HITL: ask before commit. "commit" is approval. Push only when I say push.`
 
 ## 9. Handoff and user-visible completion report
 
-At the end of a meaningful task or session, provide a concise report with these sections:
+At the end of a task, briefly report the outcome, changed files and checks actually run; mention remaining work only when it exists. Keep routine reports short. Use the fuller handoff below when work is incomplete, paused, blocked or needs an operational checkpoint:
 
 ### Completed
 What was implemented and what remains incomplete.
