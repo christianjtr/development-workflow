@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.0.6] - 2026-12-08
+
+### Added
+
+- Add a short pull request description template for summary, validation and risks.
+
+### Changed
+
+- Clarify that the commit gate guides agent behavior but does not technically prevent an unapproved commit.
+
 ## [1.0.5] - 2026-12-08
 
 ### Fixed

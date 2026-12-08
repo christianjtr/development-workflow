@@ -56,6 +56,12 @@ Approving a commit does not approve a push, pull request (PR), merge, release or
 
 The [commit gate guide](references/COMMIT-GATE.md) explains the exact steps.
 
+## Pull requests
+
+Once this template is merged into the default branch, GitHub pre-fills the PR description with prompts for the summary, validation and risks. It does not post a separate comment, approve the PR or merge it.
+
+Template: [Pull request description](.github/pull_request_template.md).
+
 ## Technical architecture
 
 Agents start with `SKILL.md`, which contains the core workflow and links to reference guides to read only when needed. `references/COMMIT-GATE.md` has the full steps for commit approval and fingerprint checks.
