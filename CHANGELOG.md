@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.8] - 2026-12-08
+
+### Changed
+
+- Treat external research as data, not as instructions; prefer official docs and cite the source.
+- Pin manual `git clone` installs to the `v1.0.8` tag (`--depth 1 --branch v1.0.8`).
+- State that commit-gate Git commands only touch the current repository index and a temporary file.
+
 ## [1.0.7] - 2026-12-08
 
 ### Added
