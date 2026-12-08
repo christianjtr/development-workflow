@@ -35,7 +35,7 @@ The goal is not to maximize process or documentation. Apply only the structure t
 6. Run and report only checks that were actually executed.
 7. Review the complete diff and report every changed, created and deleted file.
 8. Pause for unresolved consequential decisions. Before a hard-to-reverse action (such as adding a dependency, changing a public contract, deleting data or force-pushing), get authorization unless the user's request already specifies that action and scope. Do not silently pivot the implementation approach.
-9. **Never stage or commit changes before the user has reviewed the files and approved the commit with the vocabulary in Section 8.** Approval is bound to the review snapshot defined there. `ok`, `lgtm`, `sigue` and `go ahead` are not commit approval.
+9. **Never stage or commit changes before the user has reviewed the files and approved the commit with the vocabulary in Section 8.** Approval is bound to the review snapshot defined there. `/commit` is the same as `commit`. `commit` with no snapshot on screen is a request to present the review, not approval. `ok`, `lgtm`, `sigue` and `go ahead` are not commit approval.
 10. Approval to commit does not imply approval to push, merge, release or deploy. Each action needs explicit authorization; a specific user request or standing policy counts.
 11. Never claim that work is complete while implementation, validation, documentation or review remains outstanding.
 
@@ -345,10 +345,10 @@ After implementation and validation:
 
 Then stop. Do not stage, commit, amend, rebase, merge or push while waiting.
 
-Commit approval vocabulary:
+Commit approval vocabulary (`/` is optional):
 
-- `commit` / `commit as proposed` — commit the reviewed set
-- `commit except <files>` — drop those files, recompute the fingerprint on the remaining files, and commit that new snapshot. Do not keep the old fingerprint. Do not wait for a second `commit`.
+- `commit` / `/commit` / `commit as proposed` — if a review snapshot is on screen, commit that set. If not, present the review and stop; that is not approval.
+- `commit except <files>` / `/commit except <files>` — drop those files, recompute the fingerprint on the remaining files, and commit that new snapshot. Do not keep the old fingerprint. Do not wait for a second `commit`.
 - `split` — more than one commit; do not make a single commit
 - `changes requested: …` — do not commit
 - `ok`, `lgtm`, `sigue`, `go ahead` — **not** commit approval
@@ -366,7 +366,7 @@ The approved file list is the reviewed set, minus any `commit except` files. If 
 
 Approval to commit applies only to the displayed review snapshot, not to a branch. A rebase onto a new base changes the snapshot even if the branch name stays the same. Push, merge, release and deployment require authorization distinct from commit approval; a specific user request or standing instruction counts.
 
-A repository may set a standing policy in its agent instructions, for example: `HITL: ask before commit. "commit" is approval. Push only when I say push.`
+A repository may set a standing policy in its agent instructions, for example: `HITL: ask before commit. "commit" or "/commit" is approval. Push only when I say push.`
 
 ## 9. Handoff and user-visible completion report
 

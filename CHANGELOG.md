@@ -16,6 +16,7 @@
 - Record the skill version in `SKILL.md` metadata (`1.0.3`).
 - Document OpenCode's primary global skills folder.
 - Explain `--only`, `commit except` and fingerprint re-hashing in the README.
+- Treat `/commit` as `commit`. With no snapshot on screen, it means present the review, not approval.
 
 ## [1.0.2] - 2026-12-08
 

@@ -57,7 +57,7 @@ For the v1 commit gate, the human reviews the exact change before each commit. A
 
 The agent hashes the patch for the review, again just before committing, and again after the commit (`git diff` against the parent, not `git show`). If the hash does not match, they stop and ask again. `commit except <files>` drops those files, hashes the smaller patch, and commits that new snapshot — no second `commit`.
 
-The commit itself uses `git commit --only -- <approved files>`, so only those files go in. Other staged files stay uncommitted. `ok` / `lgtm` / `sigue` / `go ahead` alone are not approval. Push, merge and deploy need separate authorization.
+The commit itself uses `git commit --only -- <approved files>`, so only those files go in. Other staged files stay uncommitted. Say `commit` or `/commit` (same word; the `/` is optional). With no snapshot yet, that means show the review, not approval. After the snapshot, that means record it. `ok` / `lgtm` / `sigue` / `go ahead` alone are not approval. Push, merge and deploy need separate authorization.
 
 ## Contents
 
