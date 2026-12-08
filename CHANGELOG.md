@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1] - 2026-12-08
+
+### Changed
+
+- Bind commit approval to the reviewed base commit, candidate patch fingerprint and proposed commit message.
+- Require a new sign-off whenever the approved snapshot changes after review.
+- Scope the v1 commit gate to one developer, one local agent and human review; defer independent fresh-context review.
+
 ## [1.0.0] - 2026-12-07
 
 ### Decisions

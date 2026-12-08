@@ -34,7 +34,7 @@ The goal is not to maximize process or documentation. Apply only the structure t
 6. Run and report only checks that were actually executed.
 7. Review the complete diff and report every changed, created and deleted file.
 8. Pause for unresolved consequential decisions. Before a hard-to-reverse action (such as adding a dependency, changing a public contract, deleting data or force-pushing), get authorization unless the user's request already specifies that action and scope. Do not silently pivot the implementation approach.
-9. **Never stage or commit changes before the user has reviewed the files and approved the commit with the vocabulary in Section 8.** `ok`, `lgtm`, `sigue` and `go ahead` are not commit approval.
+9. **Never stage or commit changes before the user has reviewed the files and approved the commit with the vocabulary in Section 8.** Approval is bound to the review snapshot defined there. `ok`, `lgtm`, `sigue` and `go ahead` are not commit approval.
 10. Approval to commit does not imply approval to push, merge, release or deploy. Each action needs explicit authorization; a specific user request or standing policy counts.
 11. Never claim that work is complete while implementation, validation, documentation or review remains outstanding.
 
@@ -331,13 +331,16 @@ Before adding a dependency, changing a public contract, deleting or migrating da
 
 **The user reviews files before every commit. This is a hard approval gate.**
 
+For v1, this gate assumes one developer and one agent working in a local repository; the human is the reviewer. It does not require a separate fresh-context reviewer.
+
 After implementation and validation:
 
 1. Run `git status` and identify all modified, deleted and untracked files.
 2. Inspect the full diff, including new files (untracked files are not shown in an ordinary diff).
 3. Separate current-task changes from pre-existing user changes.
 4. Check for secrets, unrelated edits and generated artifacts.
-5. Present a short review: `git diff --stat`, every changed/created/deleted file with its purpose, validation actually run, a proposed commit message that follows the repository's convention, and the branch. Tell the user exactly how to approve the commit (for example, reply `commit`). The full diff belongs in the user's editor, not in chat.
+5. Create a review snapshot from the exact base commit SHA, a SHA-256 fingerprint of the exact candidate patch (including all selected modified, deleted, binary and untracked files, but excluding pre-existing changes not being committed), and the exact proposed commit message. Use the same patch-generation method when recomputing the fingerprint. Show the base SHA and fingerprint with the review; keep it there, not in a persistent approval file.
+6. Present a short review: `git diff --stat`, every changed/created/deleted file with its purpose, validation actually run, the proposed commit message, and the branch. State that `commit` approves only this snapshot. The full diff belongs in the user's editor, not in chat.
 
 Then stop. Do not stage, commit, amend, rebase, merge or push while waiting.
 
@@ -353,13 +356,13 @@ Commit approval vocabulary:
 
 1. Stage only the exact files the user reviewed and approved.
 2. Inspect the staged file list and staged diff.
-3. Confirm the staged diff matches the reviewed changes and contains no unrelated work.
-4. If the staged content differs materially from what was reviewed, stop and request a new review.
+3. Recompute the review snapshot and confirm the base SHA, patch fingerprint and commit message match exactly.
+4. If any part differs—including after an amend, rebase or post-approval edit—the approval expires. Permission to amend or rebase does not approve the resulting snapshot. Present the updated review and get a new approval before committing.
 5. Create the approved commit.
-6. Verify the resulting commit and Git status.
+6. Verify the resulting commit matches the approved base, patch fingerprint and message. If it does not, do not push; present the updated review and get a new approval.
 7. Report the commit hash. Do not write it into `HANDOFF.md`. Update `HANDOFF.md` only when pausing, blocked, or operational state changed — and treat that edit as a new change.
 
-Approval to commit applies only to the reviewed change set. If additional changes are made after approval, review them separately. Push, merge, release and deployment require authorization distinct from commit approval; a specific user request or standing instruction counts.
+Approval to commit applies only to the displayed review snapshot, not to a branch. A rebase onto a new base changes the snapshot even if the branch name stays the same. Push, merge, release and deployment require authorization distinct from commit approval; a specific user request or standing instruction counts.
 
 A repository may set a standing policy in its agent instructions, for example: `HITL: ask before commit. "commit" is approval. Push only when I say push.`
 
