@@ -1,9 +1,9 @@
-# Development workflow
+# Development Workflow
 
-A skill is a set of instructions and reference files for an AI coding assistant. This one helps it work safely in a software project while keeping you in control. It works with agents that support [`SKILL.md`](https://agentskills.io), including Claude Code, Codex, OpenCode, Antigravity and Cursor.
+A skill is a set of instructions and reference files for an AI coding assistant. This one helps it work safely in a software project while keeping you in control. It works with agents that support [`SKILL.md`](https://agentskills.io), including Claude Code, Codex, OpenCode, Antigravity, and Cursor.
 
 <p align="center">
-  <img src="assets/development-workflow.jpeg" alt="A human-reviewed development workflow for coding agents" width="90%">
+  <img src="assets/development-workflow.jpeg" alt="A human-reviewed development workflow for coding agents" width="95%">
 </p>
 
 ## What this skill does
