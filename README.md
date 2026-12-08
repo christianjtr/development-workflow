@@ -13,7 +13,7 @@ It covers:
 - Conventional Commits as the default when a repository has no commit convention.
 - Project continuity files: `MEMORY.md`, `HANDOFF.md`, ADRs and lightweight decision records.
 - Non-overlapping ownership for parallel agents and worktrees.
-- Clear decision gates for consequential choices and hard-to-reverse actions, plus review before every commit; push, merge and deploy need separate authorization.
+- A v1 commit gate for one developer and one local agent, with human approval bound to the reviewed patch; push, merge and deploy need separate authorization.
 - Research for examples when the approach is unclear; pivot the approach only with approval.
 
 ## Workflow
@@ -44,14 +44,18 @@ sequenceDiagram
     User-->>Agent: approve / stop
   end
   Agent->>Agent: Validate
-  Agent->>User: Review (diff --stat, files, tests, message)
+  Agent->>User: Review (diff, files, checks, base SHA, patch fingerprint, message)
   User-->>Agent: commit / except / split / changes requested
   opt Push authorized
     User-->>Agent: push / merge / deploy
   end
 ```
 
-A task follows the **routine path** when its outcome and scope are clear, no consequential decision is open, and the work is reversible; proceed without plan approval. Pause only for a missing decision that affects behavior, scope, security, data or architecture, or for a hard-to-reverse action the user has not authorized. Task size alone does not trigger a pause. Larger but fully specified work can get a brief plan without an extra approval round. **Research** looks for examples (this repo, then docs) without changing direction. A **pivot** changes the implementation approach for the same outcome and requires the user's decision. Before a commit, show the review and ask for explicit approval; `ok` / `lgtm` / `sigue` / `go ahead` alone are not approval. Push, merge and deploy need separate authorization.
+A task follows the **routine path** when its outcome and scope are clear, no consequential decision is open, and the work is reversible; proceed without plan approval. Pause only for a missing decision that affects behavior, scope, security, data or architecture, or for a hard-to-reverse action the user has not authorized. Task size alone does not trigger a pause. Larger but fully specified work can get a brief plan without an extra approval round. **Research** looks for examples (this repo, then docs) without changing direction. A **pivot** changes the implementation approach for the same outcome and requires the user's decision.
+
+For the v1 commit gate, the human reviews the exact change before each commit. Approval is bound to the base commit, complete patch fingerprint and proposed commit message; any change to that snapshot expires approval and requires a fresh sign-off. `ok` / `lgtm` / `sigue` / `go ahead` alone are not approval. Push, merge and deploy need separate authorization.
+
+This single-developer approval scope applies to the commit gate; the separate parallel-work guidance does not add another reviewer.
 
 ## Contents
 
