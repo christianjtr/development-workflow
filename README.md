@@ -55,8 +55,6 @@ A task follows the **routine path** when its outcome and scope are clear, no con
 
 For the v1 commit gate, the human reviews the exact change before each commit. Approval is bound to the base commit, complete patch fingerprint and proposed commit message; any change to that snapshot expires approval and requires a fresh sign-off. `ok` / `lgtm` / `sigue` / `go ahead` alone are not approval. Push, merge and deploy need separate authorization.
 
-This single-developer approval scope applies to the commit gate; the separate parallel-work guidance does not add another reviewer.
-
 ## Contents
 
 ```text

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2] - 2026-12-08
+
+### Changed
+
+- Define how to compute the patch fingerprint without staging (temporary index), so it covers untracked, deleted and binary files.
+- Require the proposed commit message to include trailer lines (such as `Co-Authored-By`) so the final message matches the approved one.
+- Remove an unclear sentence about parallel-work guidance from the README.
+
 ## [1.0.1] - 2026-12-08
 
 ### Changed
