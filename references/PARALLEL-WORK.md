@@ -17,6 +17,6 @@ Agree on shared domain types, API contracts and foundational interfaces before p
 
 Use separate Git worktrees when concurrent work is necessary and supported. Do not have multiple agents edit the same files or shared contracts concurrently. Avoid stacked branches unless there is a clear dependency and the relationship is documented.
 
-Only the coordinator updates `HANDOFF.md`; workstreams report status in their pull request or to the coordinator.
+Only the coordinator updates `HANDOFF.md`; workstreams report status in their pull request or to the coordinator. Delegated agents follow the same Preflight and commit gate: they do not commit, push or merge. The coordinator brings their changes to the user for review.
 
 If a conflict or unplanned dependency appears, stop the overlapping work, identify the ownership boundary, agree on the interface or sequence, update the handoff, and then resume.

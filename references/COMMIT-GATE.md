@@ -26,7 +26,7 @@ Then stop. Do not stage, commit, amend, rebase, merge or push while waiting. Kee
 - `commit except <files>`: drop those files, recompute the fingerprint on the remaining files, and commit that new snapshot. Do not keep the old fingerprint. Do not wait for a second `commit`.
 - `split`: more than one commit; do not make a single commit. Present a review for each.
 - `changes requested: …`: do not commit.
-- `ok`, `lgtm`, `sigue`, `go ahead`: **not** commit approval.
+- `ok`, `lgtm`, `sigue`, `go ahead`: **not** commit approval. They only accept a proposed branch in Preflight.
 
 ## 3. After approval
 

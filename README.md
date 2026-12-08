@@ -42,7 +42,7 @@ npx skills add christianjtr/development-workflow
 pnpm dlx skills add christianjtr/development-workflow
 ```
 
-This installs the latest version. To pin a release, append its Git tag, for example `@vX.Y.Z`.
+This installs the latest version. To pin a release, append its Git tag, for example `@vX.Y.Z`; the current version is the top entry in CHANGELOG.md.
 
 ### Ask your agent for a task
 
@@ -141,11 +141,13 @@ The skills CLI is the simplest way to install the skill. A manual install clones
 | Antigravity | `~/.gemini/config/skills` | `.agents/skills` |
 | Claude Code | `~/.claude/skills` | `.claude/skills` |
 
+In the commands below, replace `vX.Y.Z` with the latest version in CHANGELOG.md.
+
 ### For all your projects
 
 ```sh
 mkdir -p ~/.agents/skills
-git clone --depth 1 --branch v1.0.8 https://github.com/christianjtr/development-workflow.git ~/.agents/skills/development-workflow
+git clone --depth 1 --branch vX.Y.Z https://github.com/christianjtr/development-workflow.git ~/.agents/skills/development-workflow
 
 # Claude Code
 mkdir -p ~/.claude/skills && ln -s ~/.agents/skills/development-workflow ~/.claude/skills/development-workflow
@@ -162,11 +164,11 @@ Run these commands from the project root. If `.agents/` is gitignored, the skill
 ```sh
 # OpenCode (versioned with the project)
 mkdir -p .opencode/skills
-git clone --depth 1 --branch v1.0.8 https://github.com/christianjtr/development-workflow.git .opencode/skills/development-workflow
+git clone --depth 1 --branch vX.Y.Z https://github.com/christianjtr/development-workflow.git .opencode/skills/development-workflow
 
 # Codex / shared .agents path
 mkdir -p .agents/skills
-git clone --depth 1 --branch v1.0.8 https://github.com/christianjtr/development-workflow.git .agents/skills/development-workflow
+git clone --depth 1 --branch vX.Y.Z https://github.com/christianjtr/development-workflow.git .agents/skills/development-workflow
 
 # Claude Code
 mkdir -p .claude/skills && ln -s ../../.agents/skills/development-workflow .claude/skills/development-workflow
@@ -179,8 +181,8 @@ To share the manual install with your team, commit it without the nested `.git` 
 To update a global manual checkout to a newer tagged release:
 
 ```sh
-git -C ~/.agents/skills/development-workflow fetch --tags --depth 1 origin tag v1.0.8
-git -C ~/.agents/skills/development-workflow checkout v1.0.8
+git -C ~/.agents/skills/development-workflow fetch --tags --depth 1 origin tag vX.Y.Z
+git -C ~/.agents/skills/development-workflow checkout vX.Y.Z
 ```
 
 Before uninstalling, check for local changes or custom files. The removal command permanently deletes the checkout:
