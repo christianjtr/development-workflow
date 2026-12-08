@@ -10,6 +10,8 @@ A skill is a set of instructions and reference files for an AI coding assistant.
 
 It guides an agent to:
 
+- Report the current branch and any pre-existing Git changes before the first file edit.
+- Stay off the default branch until you accept a proposed task branch.
 - Inspect the repository and preserve your existing work.
 - Keep each task focused on the outcome you requested.
 - Ask before choices that could change behavior, data, security or architecture, or be hard to undo.
@@ -20,8 +22,8 @@ The **v1 commit gate** is designed for one developer and one agent working local
 
 ## How it works
 
-1. Tell the agent the outcome you want.
-2. The agent reads the project instructions and checks the current Git state so it does not overwrite existing work.
+1. Tell the agent the outcome you want. Start with `@development-workflow` (or the agent's `skill` tool) so it loads the full skill, not only the advertised name and description.
+2. The agent reports the current branch and any pre-existing changes. If it is on `main` (or the default branch), it proposes a task branch and waits for `ok` before editing.
 3. It follows the project's conventions, makes the change and runs relevant checks.
 4. Before committing, it shows you the files changed, the checks run and the exact change it wants to save.
 5. You approve that change with `commit`. If anything in the reviewed change changes, the agent asks you to review it again.
@@ -44,9 +46,13 @@ This installs the latest version. To pin a release, append its Git tag, for exam
 
 ### Ask your agent for a task
 
-Describe the outcome in your own words, for example: “Add a clear error message when the form is submitted with a missing email address.”
+Start with `@development-workflow` so the agent loads the full instructions. Then describe the outcome, for example: “Add a clear error message when the form is submitted with a missing email address.”
 
-The agent checks the repository, makes the change, runs relevant checks and shows you a review before committing. For a clear, reversible task it proceeds without asking you to approve a plan first.
+The agent reports the branch and Git status first. If it is on the default branch, reply `ok` to the proposed name; that accepts the branch, not a commit. Then it makes the change, runs relevant checks and shows you a review before committing. For a clear, reversible task it proceeds without asking you to approve a plan first.
+
+To keep the same Git gate in clones even when the skill is not invoked, copy the block in [Git preflight for `AGENTS.md`](references/AGENTS-PREFLIGHT.md) into the project's `AGENTS.md` or `CLAUDE.md`. OpenCode loads those files automatically and combines them; it does not resolve conflicts.
+
+These instructions guide the agent; they do not lock the default branch. If integrating directly to `main` must be impossible, enable branch protection and required pull requests.
 
 ## How commit approval works
 
@@ -77,7 +83,13 @@ sequenceDiagram
   participant Git
 
   Human->>Agent: Describe the outcome
-  Agent->>Git: Inspect, change and validate
+  Agent->>Git: Report branch and WIP
+  opt On default branch
+    Agent->>Human: Propose a task branch
+    Human->>Agent: Accept with "ok"
+    Agent->>Git: Create the branch
+  end
+  Agent->>Git: Change and validate
   Agent->>Human: Show files, checks and proposed commit message
   Human->>Agent: Approve with "commit"
   Agent->>Git: Recheck snapshot and commit approved files
@@ -108,6 +120,7 @@ sequenceDiagram
 
 Read these only when the task needs them:
 
+- [Git preflight for `AGENTS.md`](references/AGENTS-PREFLIGHT.md)
 - [Branch and commit examples](references/CONVENTIONS.md)
 - [Project memory, handoffs and decision records](references/CONTINUITY.md)
 - [Parallel work and file ownership](references/PARALLEL-WORK.md)
@@ -124,7 +137,7 @@ The skills CLI is the simplest way to install the skill. A manual install clones
 | Agent | Global skills folder | Project skills folder |
 |---|---|---|
 | Codex | `~/.agents/skills` | `.agents/skills` |
-| OpenCode | `~/.config/opencode/skills` (also reads `~/.agents/skills` and `~/.claude/skills`) | `.agents/skills` |
+| OpenCode | `~/.config/opencode/skills` (also reads `~/.agents/skills` and `~/.claude/skills`) | `.opencode/skills` (also `.agents/skills`) |
 | Antigravity | `~/.gemini/config/skills` | `.agents/skills` |
 | Claude Code | `~/.claude/skills` | `.claude/skills` |
 
@@ -144,9 +157,14 @@ Create links only for agents you use.
 
 ### For one project
 
-Run these commands from the project root:
+Run these commands from the project root. If `.agents/` is gitignored, the skill stays local and other clones will not see it. For OpenCode, prefer `.opencode/skills` (loaded natively and usually versioned). If you use `.agents/skills`, commit that folder instead of ignoring it.
 
 ```sh
+# OpenCode (versioned with the project)
+mkdir -p .opencode/skills
+git clone https://github.com/christianjtr/development-workflow.git .opencode/skills/development-workflow
+
+# Codex / shared .agents path
 mkdir -p .agents/skills
 git clone https://github.com/christianjtr/development-workflow.git .agents/skills/development-workflow
 
@@ -154,7 +172,7 @@ git clone https://github.com/christianjtr/development-workflow.git .agents/skill
 mkdir -p .claude/skills && ln -s ../../.agents/skills/development-workflow .claude/skills/development-workflow
 ```
 
-To share the manual install with your team, commit it without the nested `.git` folder or add it as a Git submodule.
+To share the manual install with your team, commit it without the nested `.git` folder or add it as a Git submodule. Copy the [Git preflight](references/AGENTS-PREFLIGHT.md) into `AGENTS.md` so the branch gate still applies when the skill is not invoked.
 
 ## Update or uninstall a manual install
 

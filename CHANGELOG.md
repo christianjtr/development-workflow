@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.7] - 2026-12-08
+
+### Added
+
+- Require a Git preflight before any file edit: report branch and pre-existing WIP, and wait for `ok` before leaving the default branch.
+- Add a copy-paste Git preflight block for project `AGENTS.md` or `CLAUDE.md`.
+
+### Changed
+
+- Treat `ok` / `lgtm` / `sigue` / `go ahead` as acceptance of the proposed task branch only, not as commit approval.
+- Document `@development-workflow` invocation, OpenCode's `.opencode/skills` path, gitignored `.agents/`, and branch protection as the hard block on trunk.
+
 ## [1.0.6] - 2026-12-08
 
 ### Added
