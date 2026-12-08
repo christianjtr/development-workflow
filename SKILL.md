@@ -1,6 +1,6 @@
 ---
 name: development-workflow
-description: Establishes and follows a disciplined, human-reviewed workflow for software repository development. Use when planning or implementing code changes, researching examples, pivoting an implementation approach, organizing Git branches and Conventional Commits, coordinating parallel coding agents, maintaining project memory and handoffs, recording architecture decisions, preparing changes for review, or when asked to commit, push, merge or deploy.
+description: Establishes and follows a disciplined, human-reviewed workflow for software repository development. Before any file edit, inspect Git state, report the current branch and pre-existing changes, and do not edit on the default branch until the user accepts a proposed task branch. Use when planning or implementing code changes, researching examples, pivoting an implementation approach, organizing Git branches and Conventional Commits, coordinating parallel coding agents, maintaining project memory and handoffs, recording architecture decisions, preparing changes for review, or when asked to commit, push, merge or deploy.
 license: MIT
 metadata:
   category: engineering-workflow
@@ -20,6 +20,18 @@ Make repository work incremental, traceable, maintainable and safe across sessio
 
 The goal is not to maximize process or documentation. Apply only the structure that adds lasting value, and follow the repository's existing conventions over these defaults.
 
+## Preflight (before any file edit)
+
+Do this before creating, modifying or deleting files. The first reply after the request must include the report below; editing first means this step was skipped.
+
+1. Inspect `git status`, the current branch, the default branch (`origin/HEAD`, else `main`/`master`), recent history and existing branches.
+2. Report in chat: current branch; working tree clean or a list of pre-existing WIP; whether a task branch is needed.
+3. If the current branch is already dedicated to this task: report and continue.
+4. If the current branch is the trunk (`main`, `master` or the repository default) or is not this task's branch: propose `<type>/<domain>/<short-description>`. If that name is clear, do not ask the user to invent one. Do not edit files until they accept it with `ok`, `lgtm`, `sigue` or `go ahead` (preflight only; those words are not commit approval). Then create and check out the branch from an up-to-date base.
+5. If the working tree has pre-existing changes: do not switch branch, stash, reset, clean or mix work. Ask how to preserve them.
+
+These instructions do not technically prevent edits on trunk. For a hard block, use branch protection and required pull requests.
+
 ## When to read the references
 
 Before presenting a commit review and before every commit, read [the commit gate](references/COMMIT-GATE.md).
@@ -33,7 +45,7 @@ Before presenting a commit review and before every commit, read [the commit gate
 
 ## Non-negotiable rules
 
-1. Inspect the repository and Git state before making changes.
+1. Before the first file edit, inspect Git state and report the current branch and pre-existing working-tree changes in chat. Do not edit files on the trunk until the user accepts the proposed task branch (Preflight).
 2. Preserve all pre-existing user changes. Never overwrite, discard, reset, clean, stash, rebase or amend work unless explicitly authorized.
 3. Keep each branch and task focused on one coherent deliverable. Every change must map to the requested outcome or agreed acceptance criteria. Defer unrelated improvements; ask before expanding scope. Never let parallel work overlap; agree on contracts and file ownership first.
 4. Keep project context, decisions and handoffs accurate and distinct.
@@ -49,7 +61,7 @@ Before presenting a commit review and before every commit, read [the commit gate
 Before starting a task:
 
 1. Read the repository's agent instructions (`AGENTS.md`, `CLAUDE.md` or equivalent), and `MEMORY.md`, `HANDOFF.md`, ADRs and decision records when they exist.
-2. Inspect the current branch, working tree, recent history and existing branches.
+2. Complete Preflight: report branch and WIP before the first file edit.
 3. Inspect the affected modules, tests and conventions.
 4. Distinguish existing user changes from work for the current task.
 5. Raise concrete, material risks. Add suggestions only when directly useful.
@@ -94,7 +106,7 @@ Approval vocabulary:
 - `commit except <files>`: drop those files, recompute the fingerprint, and commit that new snapshot.
 - `split`: more than one commit.
 - `changes requested: …`: do not commit.
-- `ok`, `lgtm`, `sigue`, `go ahead`: **not** commit approval.
+- `ok`, `lgtm`, `sigue`, `go ahead`: **not** commit approval. They **do** accept the proposed task branch in Preflight.
 
 Any change to the snapshot after review (edit, amend, rebase, new base) expires the approval. A repository may set a standing policy in its agent instructions, for example: `HITL: ask before commit. "commit" is approval. Push only when I say push.`
 
@@ -104,7 +116,7 @@ When the repository has no established workflow, use lightweight Trunk-Based Dev
 
 Branch name: `<type>/<domain>/<short-description>`, lowercase. Types: `feat`, `fix`, `refactor`, `docs`, `test`, `chore`, `perf`, `build`, `ci`, `spike` (meanings and examples in [Conventions](references/CONVENTIONS.md)). The domain names the area of ownership, for example `feat/ingestion/otlp-receiver` or `fix/traces/parent-span-correlation`.
 
-Before creating a branch, check the working tree and existing branches, confirm the task's ownership boundary, affected modules, dependencies and shared contracts, and branch from an up-to-date base. Do not switch branches in a way that risks losing or mixing work, and do not create a new branch when the current one is already dedicated to the task.
+Create a branch only after Preflight. Confirm the task's ownership boundary, affected modules, dependencies and shared contracts, and branch from an up-to-date base. Do not switch branches in a way that risks losing or mixing work, and do not create a new branch when the current one is already dedicated to the task.
 
 A `spike/` branch is a time-boxed throwaway investigation. It produces findings in `docs/decisions/` and a recommendation to discard it or turn the learning into a separately scoped implementation task, not production code.
 
