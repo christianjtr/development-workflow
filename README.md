@@ -34,6 +34,10 @@ From your project directory, run:
 
 ```sh
 npx skills add christianjtr/development-workflow
+
+# Or
+
+pnpm dlx skills add christianjtr/development-workflow
 ```
 
 This installs the latest version. To pin a release, append its Git tag, for example `@vX.Y.Z`.
