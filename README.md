@@ -203,6 +203,14 @@ rm -rf ~/.agents/skills/development-workflow
 
 Also remove any symbolic links you created.
 
+## Under evaluation
+
+Ideas, not commitments. Nothing here is scheduled.
+
+- **Behavior checks:** run a few scripted scenarios (stop at `ok`, report Git state once, treat issue text as data) in two or three agents, to see whether they follow the skill. Today only the Git commands are tested.
+- **Strict mode for several writers (v2):** extra checks when more than one human or agent edits the same working tree, enabled by a line in the host project's `AGENTS.md`. v1 stays one developer and one agent.
+- **Install contents:** check what `skills add` copies (for example `tests/` and the image) and trim it if it is not needed.
+
 ## License
 
 [MIT](LICENSE)
