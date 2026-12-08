@@ -9,6 +9,7 @@ An [Agent Skill](https://agentskills.io) that gives coding agents a consistent, 
 It covers:
 
 - Repository discovery and task intake before any change.
+- Scope control: changes must support the requested outcome or agreed acceptance criteria; defer extras.
 - Lightweight Trunk-Based Development + GitHub Flow, with a default `<type>/<domain>/<short-description>` branch pattern.
 - Conventional Commits as the default when a repository has no commit convention.
 - Project continuity files: `MEMORY.md`, `HANDOFF.md`, ADRs and lightweight decision records.
@@ -53,22 +54,28 @@ sequenceDiagram
 
 A task follows the **routine path** when its outcome and scope are clear, no consequential decision is open, and the work is reversible; proceed without plan approval. Pause only for a missing decision that affects behavior, scope, security, data or architecture, or for a hard-to-reverse action the user has not authorized. Task size alone does not trigger a pause. Larger but fully specified work can get a brief plan without an extra approval round. **Research** looks for examples (this repo, then docs) without changing direction. A **pivot** changes the implementation approach for the same outcome and requires the user's decision.
 
-For the v1 commit gate, the human reviews the exact change before each commit. Approval is bound to three things: the base commit, a SHA-256 **patch fingerprint** (a hash of the exact diff), and the proposed commit message. Any change to that snapshot expires approval.
+For the v1 commit gate, the human reviews the exact change before each commit. Approval is bound to the base commit, a SHA-256 **patch fingerprint** (including the selected new, modified, deleted and binary files), and the exact proposed commit message. Any change to the base, patch or message expires approval.
 
-The agent hashes the patch for the review, again just before committing, and again after the commit (`git diff` against the parent, not `git show`). If the hash does not match, they stop and ask again. `commit except <files>` drops those files, hashes the smaller patch, and commits that new snapshot — no second `commit`.
+The agent fingerprints the patch for the review, again just before committing, and again after the commit (`git diff` against the parent, not `git show`). If the snapshot does not match, it stops and asks again. `commit except <files>` drops those files, fingerprints the smaller patch, and commits that new snapshot — no second `commit`.
 
-The commit itself uses `git commit --only -- <approved files>`, so only those files go in. Other staged files stay uncommitted. Say `commit` or `/commit` (same word; the `/` is optional). With no snapshot yet, that means show the review, not approval. After the snapshot, that means record it. `ok` / `lgtm` / `sigue` / `go ahead` alone are not approval. Push, merge and deploy need separate authorization.
+The commit uses `git commit --only -- <approved files>`, so other staged files stay uncommitted. Say `commit` or `commit as proposed` to approve the snapshot. `commit except <files>` approves the reduced snapshot. With no snapshot on screen, `commit` means show the review, not approve it. `ok` / `lgtm` / `sigue` / `go ahead` alone are not approval. Push, merge and deploy need separate authorization.
+
+Full procedure: [`references/COMMIT-GATE.md`](references/COMMIT-GATE.md).
 
 ## Contents
 
 ```text
-SKILL.md                          # The skill: rules and workflow
-CHANGELOG.md                      # Workflow decisions and notable changes
-LICENSE                           # MIT
-assets/development-workflow.jpeg  # README hero image
-references/ADR-template.md        # Architecture Decision Record
-references/DECISION-template.md   # Lightweight product/technical decision
-references/HANDOFF-template.md    # Operational handoff checkpoint
+SKILL.md                            # The skill: rules and workflow
+CHANGELOG.md                        # Workflow decisions and notable changes
+LICENSE                             # MIT
+assets/development-workflow.jpeg    # README hero image
+references/COMMIT-GATE.md           # Exact review snapshot and commit steps
+references/CONVENTIONS.md           # Branch and commit examples
+references/CONTINUITY.md            # Memory, handoff and decision records
+references/PARALLEL-WORK.md        # Non-overlapping parallel work
+references/ADR-template.md          # Architecture Decision Record
+references/DECISION-template.md     # Lightweight product/technical decision
+references/HANDOFF-template.md      # Operational handoff checkpoint
 ```
 
 ## Install

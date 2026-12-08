@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.4] - 2026-12-08
+
+### Changed
+
+- Bind commit approval to the exact base, candidate patch fingerprint and proposed message; any snapshot change requires a new sign-off.
+- Keep the detailed commit procedure in a linked reference under the single root skill.
+- Require changes to map to the requested outcome or agreed acceptance criteria; defer extras or ask before expanding scope.
+- Use Git tags as the release version and avoid duplicating it in `SKILL.md` metadata.
+
 ## [1.0.3] - 2026-12-08
 
 ### Fixed
