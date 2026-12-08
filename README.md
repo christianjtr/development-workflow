@@ -145,7 +145,7 @@ The skills CLI is the simplest way to install the skill. A manual install clones
 
 ```sh
 mkdir -p ~/.agents/skills
-git clone https://github.com/christianjtr/development-workflow.git ~/.agents/skills/development-workflow
+git clone --depth 1 --branch v1.0.8 https://github.com/christianjtr/development-workflow.git ~/.agents/skills/development-workflow
 
 # Claude Code
 mkdir -p ~/.claude/skills && ln -s ~/.agents/skills/development-workflow ~/.claude/skills/development-workflow
@@ -162,11 +162,11 @@ Run these commands from the project root. If `.agents/` is gitignored, the skill
 ```sh
 # OpenCode (versioned with the project)
 mkdir -p .opencode/skills
-git clone https://github.com/christianjtr/development-workflow.git .opencode/skills/development-workflow
+git clone --depth 1 --branch v1.0.8 https://github.com/christianjtr/development-workflow.git .opencode/skills/development-workflow
 
 # Codex / shared .agents path
 mkdir -p .agents/skills
-git clone https://github.com/christianjtr/development-workflow.git .agents/skills/development-workflow
+git clone --depth 1 --branch v1.0.8 https://github.com/christianjtr/development-workflow.git .agents/skills/development-workflow
 
 # Claude Code
 mkdir -p .claude/skills && ln -s ../../.agents/skills/development-workflow .claude/skills/development-workflow
@@ -176,10 +176,11 @@ To share the manual install with your team, commit it without the nested `.git` 
 
 ## Update or uninstall a manual install
 
-To update a global manual checkout:
+To update a global manual checkout to a newer tagged release:
 
 ```sh
-git -C ~/.agents/skills/development-workflow pull
+git -C ~/.agents/skills/development-workflow fetch --tags --depth 1 origin tag v1.0.8
+git -C ~/.agents/skills/development-workflow checkout v1.0.8
 ```
 
 Before uninstalling, check for local changes or custom files. The removal command permanently deletes the checkout:

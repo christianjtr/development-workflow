@@ -2,7 +2,7 @@
 
 Use this reference before presenting a commit review and before every commit. It assumes one developer and one agent in a local repository; the human is the reviewer.
 
-The fingerprint is the agent's self-check that the commit equals what the user reviewed. It catches drift (an edit, a rebase, an extra file) between review and commit. This gate is procedural, not a technical block: an agent that ignores it can still commit. Use the agent's tool permissions if you need hard enforcement.
+The fingerprint is the agent's self-check that the commit equals what the user reviewed. It catches drift (an edit, a rebase, an extra file) between review and commit. This gate is procedural, not a technical block: an agent that ignores it can still commit. Use the agent's tool permissions if you need hard enforcement. These commands only touch the current repository's index and a temporary file; they never change git config, hooks or remotes.
 
 ## 1. Prepare the review
 
