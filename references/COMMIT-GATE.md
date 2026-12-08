@@ -19,15 +19,11 @@ After implementation and validation:
    - **Message:** the exact proposed commit message, including any trailer lines (such as `Co-Authored-By`) the agent or a hook will append.
 7. Present a short review: branch, `git diff --stat`, every changed, created and deleted file with its purpose, validation actually run, and the exact proposed message. The user reviews the files and diff, not the base SHA or fingerprint; keep those as internal verification state. Do not report matching values during normal work. The full diff belongs in the user's editor, not in chat.
 
-Then stop. Do not stage, commit, amend, rebase, merge or push while waiting. Keep the snapshot in the current review context, not in a persistent approval file. Do not ask the user to read, copy or compare the base SHA or fingerprint.
+Then stop. Do not stage, commit, amend, rebase, merge or push while waiting. Keep the snapshot in the current review context, not in a persistent approval file.
 
 ## 2. Approval vocabulary
 
-- `commit` / `commit as proposed`: if the reviewed files, diff and message are on screen and the matching internal snapshot is available, commit that set. Otherwise present the review again and stop; that is not approval.
-- `commit except <files>`: drop those files, recompute the fingerprint on the remaining files, and commit that new snapshot. Do not keep the old fingerprint. Do not wait for a second `commit`.
-- `split`: more than one commit; do not make a single commit. Present a review for each.
-- `changes requested: …`: do not commit.
-- `ok`, `lgtm`, `sigue`, `go ahead`: **not** commit approval. They only accept a proposed branch in Preflight.
+See [SKILL.md Section 2.3](../SKILL.md#23-commit).
 
 ## 3. After approval
 
@@ -35,7 +31,7 @@ The approved files are the reviewed set, minus any `commit except` files.
 
 1. If any approved file mixes pre-existing user edits with this task, stop and ask.
 2. Recompute the fingerprint on the approved files. Confirm it equals the approved fingerprint, the base is unchanged, and the message is unchanged.
-3. If any part differs (including after an amend, rebase or post-approval edit), the approval expires. Permission to amend or rebase does not approve the resulting snapshot. Tell the user there is a mismatch, present the updated review, and get a new approval; include hash details only if they help explain it.
+3. If any part differs (including after an amend, rebase or post-approval edit), the approval expires. Permission to amend or rebase does not approve the resulting snapshot. Tell the user there is a mismatch, present the updated review, and get a new approval.
 4. Register new (untracked) files, then commit only the approved files:
 
    ```sh
@@ -46,7 +42,7 @@ The approved files are the reviewed set, minus any `commit except` files.
    `git commit --only` rejects untracked paths, so `git add -N` (intent to add) records them without content. Do not run `git add` with content and do not run `git commit` without paths: other staged files would be included. With `--only`, the rest of the index stays as it was.
 5. Verify:
    - Check that the commit's parent SHA equals the approved base. For the first commit, use the empty-tree SHA instead: `git rev-parse -q --verify HEAD^ || git hash-object -t tree /dev/null`. Its output must equal the approved base.
-   - `git diff --binary --no-color --no-ext-diff <base> HEAD | openssl dgst -sha256 -r | cut -c1-12` equals the approved fingerprint. This also works for the first commit when `<base>` is the empty-tree hash. Do not hash `git show`; its header differs.
+   - `git diff --binary --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ <base> HEAD | openssl dgst -sha256 -r | cut -c1-12` equals the approved fingerprint. This also works for the first commit when `<base>` is the empty-tree hash. Do not hash `git show`; its header differs.
    - `git log -1 --format=%B` equals the approved message.
 
    If any part differs, do not push; tell the user there is a mismatch, present the updated review and get a new approval.
@@ -63,14 +59,15 @@ base=$(git rev-parse -q --verify HEAD || git hash-object -t tree /dev/null)
 idx=$(mktemp)
 GIT_INDEX_FILE=$idx git read-tree "$base"
 GIT_INDEX_FILE=$idx git add -A -- <selected files>
-GIT_INDEX_FILE=$idx git diff --cached --binary --no-color --no-ext-diff "$base" | openssl dgst -sha256 -r | cut -c1-12
+GIT_INDEX_FILE=$idx git diff --cached --binary --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ "$base" | openssl dgst -sha256 -r | cut -c1-12
 rm -f "$idx"
 ```
 
-Run this command to calculate the fingerprint; do not guess or invent its output. If you cannot run it, do not claim that the snapshot matches. Only notify the user about the base or fingerprint when it does not match the approved snapshot.
+Run this command to calculate the fingerprint; do not guess or invent its output. If you cannot run it, do not claim that the snapshot matches.
 
-The output is the fingerprint: the first 12 hex characters of the SHA-256. Use it internally to detect accidental drift; it is not a value the user needs to compare.
+The output is the fingerprint: the first 12 hex characters of the SHA-256.
 
 - Use a temporary index (`mktemp` + `git read-tree`). Do not copy `.git/index`; that path is wrong in a worktree.
 - `-r` makes `openssl` print only the digest, the same way in OpenSSL and LibreSSL.
+- Fixed `a/` `b/` prefixes keep the hash the same when the user sets `diff.mnemonicPrefix` or `diff.noprefix`.
 - Use the same command for the review, for `commit except`, and just before committing.

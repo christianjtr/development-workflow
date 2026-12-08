@@ -74,7 +74,7 @@ The [commit gate guide](references/COMMIT-GATE.md) explains the exact steps.
 
 ## Pull requests
 
-Once this template is merged into the default branch, GitHub pre-fills the PR description with prompts for the summary, validation and risks. It does not post a separate comment, approve the PR or merge it.
+GitHub pre-fills the PR description with prompts for the summary, validation and risks. It does not post a separate comment, approve the PR or merge it.
 
 Template: [Pull request description](.github/pull_request_template.md).
 
@@ -191,7 +191,7 @@ To share the manual install with your team, commit it without the nested `.git` 
 To update a global manual checkout to a newer tagged release:
 
 ```sh
-git -C ~/.agents/skills/development-workflow fetch --tags --depth 1 origin tag vX.Y.Z
+git -C ~/.agents/skills/development-workflow fetch --depth 1 origin tag vX.Y.Z
 git -C ~/.agents/skills/development-workflow checkout vX.Y.Z
 ```
 

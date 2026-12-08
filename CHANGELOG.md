@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.0.11] - 2026-12-08
+
+### Fixed
+
+- Commit gate: pin diff prefixes (`--src-prefix=a/ --dst-prefix=b/`) so the review and post-commit fingerprints match when `diff.mnemonicPrefix` or `diff.noprefix` is set.
+- Preflight: update the default branch only by fast-forward (`git pull --ff-only` or `git fetch origin <default>:<default>`); never merge or rebase it.
+- Preflight: create the task branch from the default branch, not from an unrelated current branch.
+
+### Added
+
+- `tests/commit-gate.sh` replays the commit-gate commands from `COMMIT-GATE.md` in a scratch repo; run it before tagging.
+
+### Changed
+
+- Approval vocabulary lives only in `SKILL.md` Section 2.3; Preflight and `COMMIT-GATE.md` link to it.
+- The rule to keep the base and fingerprint internal lives only in `COMMIT-GATE.md` Section 1.
+- README: drop the stale "once this template is merged" note and the redundant `--tags` in the update command.
+
 ## [1.0.10] - 2026-12-08
 
 ### Added

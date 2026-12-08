@@ -27,8 +27,10 @@ Do this before creating, modifying or deleting files. Run the Git commands first
 1. Inspect `git status`, the current branch, the default branch (`origin/HEAD`, else `main`/`master`), recent history and existing branches.
 2. After those commands finish, report once: current branch; working tree clean or a list of pre-existing WIP; whether a task branch is needed.
 3. If the current branch is already dedicated to this task: report and continue.
-4. If the current branch is the trunk (`main`, `master` or the repository default) or is not this task's branch: propose `<type>/<domain>/<short-description>`. If that name is clear, do not ask the user to invent one. If the name already exists, propose another; do not check it out. Do not edit files until they accept it with `ok`, `lgtm`, `sigue` or `go ahead` (preflight only; those words are not commit approval). Then create it with `git switch -c <branch>`; with a clean tree, update the base first.
-5. If the working tree has pre-existing changes: `git switch -c` keeps them in place and is allowed after `ok`. Do not check out an existing branch, stash, reset or clean. List the WIP; it stays out of task commits. If a file the task must edit already has WIP, ask first.
+4. If the current branch is the trunk (`main`, `master` or the repository default) or is not this task's branch: propose `<type>/<domain>/<short-description>`. If that name is clear, do not ask the user to invent one. If the name already exists, propose another; do not check it out. Do not edit files until they accept it with a branch-acceptance word (Section 2.3). Then create it from the default branch, never from an unrelated branch:
+   - With a clean tree, fast-forward the default branch first: `git pull --ff-only` when on it, `git fetch origin <default>:<default>` from another branch. If that fails, report it and branch from the local default; never merge or rebase to update it.
+   - On the default branch: `git switch -c <branch>`. From another branch: `git switch -c <branch> <default>`.
+5. If the working tree has pre-existing changes: `git switch -c` keeps them in place and is allowed after `ok`. If Git refuses because the WIP conflicts with the default branch, report it and ask. Do not check out an existing branch, stash, reset or clean. List the WIP; it stays out of task commits. If a file the task must edit already has WIP, ask first.
 
 These instructions do not technically prevent edits on trunk. For a hard block, use branch protection and required pull requests.
 
@@ -100,13 +102,13 @@ Before adding a dependency, changing a public contract, deleting or migrating da
 
 ### 2.3 Commit
 
-The user reviews the exact files, diff, checks and proposed commit message before every commit. Follow the [commit gate](references/COMMIT-GATE.md) to keep the base and fingerprint as internal verification state; do not ask the user to interpret or copy them. Report those values only when a mismatch needs the user's attention.
+The user reviews the exact files, diff, checks and proposed commit message before every commit. The base and fingerprint are internal; the [commit gate](references/COMMIT-GATE.md) has the steps.
 
-Approval vocabulary:
+Approval vocabulary (the only copy; other files link here):
 
 - `commit` / `commit as proposed`: commit the snapshot on screen. With no snapshot on screen, present the review instead; that is not approval.
-- `commit except <files>`: drop those files, recompute the fingerprint, and commit that new snapshot.
-- `split`: more than one commit.
+- `commit except <files>`: drop those files, recompute the fingerprint, and commit that new snapshot. Do not wait for a second `commit`.
+- `split`: more than one commit; present a review for each.
 - `changes requested: …`: do not commit.
 - `ok`, `lgtm`, `sigue`, `go ahead`: **not** commit approval. They **do** accept the proposed task branch in Preflight.
 
