@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.0.5] - 2026-12-08
+
+### Fixed
+
+- State that the patch fingerprint is the first 12 hex characters of the SHA-256.
+- Register new files with `git add -N` after approval and before `git commit --only`; otherwise Git rejects the untracked paths.
+- Verify the empty-tree base when the approved commit is the repository's first commit.
+
+### Changed
+
+- Rewrite the README with a beginner quick start, plain-language workflow and glossary.
+- Keep the base and fingerprint internal; report them only when they do not match the approved snapshot.
+
 ## [1.0.4] - 2026-12-08
 
 ### Changed
