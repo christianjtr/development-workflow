@@ -1,9 +1,10 @@
 ---
 name: development-workflow
-description: Establishes and follows a disciplined, human-reviewed workflow for software repository development. Use when planning or implementing code changes, researching examples, pivoting an implementation approach, organizing Git branches and Conventional Commits, coordinating parallel coding agents, maintaining project memory and handoffs, recording architecture decisions, or preparing changes for review.
+description: Establishes and follows a disciplined, human-reviewed workflow for software repository development. Use when planning or implementing code changes, researching examples, pivoting an implementation approach, organizing Git branches and Conventional Commits, coordinating parallel coding agents, maintaining project memory and handoffs, recording architecture decisions, preparing changes for review, or when asked to commit, push, merge or deploy.
 license: MIT
 metadata:
   category: engineering-workflow
+  version: "1.0.3"
 ---
 
 # Development Workflow
@@ -337,9 +338,9 @@ After implementation and validation:
 
 1. Run `git status` and identify all modified, deleted and untracked files.
 2. Inspect the full diff, including new files (untracked files are not shown in an ordinary diff).
-3. Separate current-task changes from pre-existing user changes.
+3. Separate current-task changes from pre-existing user changes. If a file contains both, stop and ask; do not commit the mix.
 4. Check for secrets, unrelated edits and generated artifacts.
-5. Create a review snapshot from the exact base commit SHA, a SHA-256 fingerprint of the exact candidate patch (including all selected modified, deleted, binary and untracked files, but excluding pre-existing changes not being committed), and the exact proposed commit message, including any trailer lines (such as `Co-Authored-By`) the agent or a hook will append. Compute the fingerprint without staging, using a temporary index so the real one is untouched: copy `.git/index` to a temp file, then with `GIT_INDEX_FILE` pointing to it run `git read-tree HEAD`, `git add -A -- <selected files>` and `git diff --cached --binary --no-color --no-ext-diff HEAD | shasum -a 256`. Recompute it the same way later. Show the base SHA and fingerprint with the review; keep it there, not in a persistent approval file.
+5. Create a review snapshot: the exact base commit SHA (`git rev-parse HEAD`), a SHA-256 fingerprint of the exact candidate patch, and the exact proposed commit message, including any trailer lines (such as `Co-Authored-By`) the agent or a hook will append. The patch includes all selected modified, deleted, binary and untracked files, and excludes pre-existing changes not being committed. Compute the fingerprint from the repository being committed, without touching the real index: `idx=$(mktemp); GIT_INDEX_FILE=$idx git read-tree HEAD; GIT_INDEX_FILE=$idx git add -A -- <selected files>; GIT_INDEX_FILE=$idx git diff --cached --binary --no-color --no-ext-diff HEAD | openssl dgst -sha256; rm -f $idx`. Use the hex digest. Do not copy `.git/index` (that path is wrong in a worktree). Recompute it the same way later. Show the base SHA and fingerprint with the review; keep it there, not in a persistent approval file.
 6. Present a short review: `git diff --stat`, every changed/created/deleted file with its purpose, validation actually run, the proposed commit message, and the branch. State that `commit` approves only this snapshot. The full diff belongs in the user's editor, not in chat.
 
 Then stop. Do not stage, commit, amend, rebase, merge or push while waiting.
@@ -347,20 +348,21 @@ Then stop. Do not stage, commit, amend, rebase, merge or push while waiting.
 Commit approval vocabulary:
 
 - `commit` / `commit as proposed` — commit the reviewed set
-- `commit except <files>` — omit those files and commit
+- `commit except <files>` — drop those files, recompute the fingerprint on the remaining files, and commit that new snapshot. Do not keep the old fingerprint. Do not wait for a second `commit`.
 - `split` — more than one commit; do not make a single commit
 - `changes requested: …` — do not commit
 - `ok`, `lgtm`, `sigue`, `go ahead` — **not** commit approval
 
 ### After approval
 
-1. Stage only the exact files the user reviewed and approved.
-2. Inspect the staged file list and staged diff.
-3. Recompute the review snapshot and confirm the base SHA, patch fingerprint and commit message match exactly.
-4. If any part differs—including after an amend, rebase or post-approval edit—the approval expires. Permission to amend or rebase does not approve the resulting snapshot. Present the updated review and get a new approval before committing.
-5. Create the approved commit.
-6. Verify the resulting commit matches the approved base, patch fingerprint and message. If it does not, do not push; present the updated review and get a new approval.
-7. Report the commit hash. Do not write it into `HANDOFF.md`. Update `HANDOFF.md` only when pausing, blocked, or operational state changed — and treat that edit as a new change.
+The approved file list is the reviewed set, minus any `commit except` files. If this is `commit except`, recompute the fingerprint on that list; that new hash is the approved fingerprint.
+
+1. If any listed file mixes pre-existing user edits with this task, stop and ask.
+2. Recompute the fingerprint the same way on the approved files and confirm it equals the approved fingerprint, the base is still `HEAD`, and the message is unchanged.
+3. If any part differs—including after an amend, rebase or post-approval edit—the approval expires. Permission to amend or rebase does not approve the resulting snapshot. Present the updated review and get a new approval before committing.
+4. Create the commit with `git commit -m "<approved message>" --only -- <approved files>`. Do not run `git commit` with no paths (other staged files would be included). Do not `git add` first; `--only` leaves the rest of the index untouched.
+5. Verify: `git rev-parse HEAD^` equals the approved base; `git diff --binary --no-color --no-ext-diff HEAD^ HEAD | openssl dgst -sha256` equals the approved fingerprint (same hex digest; do not hash `git show`); `git log -1 --format=%B` equals the approved message. If any part differs, do not push; present the updated review and get a new approval.
+6. Report the commit hash. Do not write it into `HANDOFF.md`. Update `HANDOFF.md` only when pausing, blocked, or operational state changed — and treat that edit as a new change.
 
 Approval to commit applies only to the displayed review snapshot, not to a branch. A rebase onto a new base changes the snapshot even if the branch name stays the same. Push, merge, release and deployment require authorization distinct from commit approval; a specific user request or standing instruction counts.
 

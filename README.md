@@ -53,7 +53,11 @@ sequenceDiagram
 
 A task follows the **routine path** when its outcome and scope are clear, no consequential decision is open, and the work is reversible; proceed without plan approval. Pause only for a missing decision that affects behavior, scope, security, data or architecture, or for a hard-to-reverse action the user has not authorized. Task size alone does not trigger a pause. Larger but fully specified work can get a brief plan without an extra approval round. **Research** looks for examples (this repo, then docs) without changing direction. A **pivot** changes the implementation approach for the same outcome and requires the user's decision.
 
-For the v1 commit gate, the human reviews the exact change before each commit. Approval is bound to the base commit, complete patch fingerprint and proposed commit message; any change to that snapshot expires approval and requires a fresh sign-off. `ok` / `lgtm` / `sigue` / `go ahead` alone are not approval. Push, merge and deploy need separate authorization.
+For the v1 commit gate, the human reviews the exact change before each commit. Approval is bound to three things: the base commit, a SHA-256 **patch fingerprint** (a hash of the exact diff), and the proposed commit message. Any change to that snapshot expires approval.
+
+The agent hashes the patch for the review, again just before committing, and again after the commit (`git diff` against the parent, not `git show`). If the hash does not match, they stop and ask again. `commit except <files>` drops those files, hashes the smaller patch, and commits that new snapshot — no second `commit`.
+
+The commit itself uses `git commit --only -- <approved files>`, so only those files go in. Other staged files stay uncommitted. `ok` / `lgtm` / `sigue` / `go ahead` alone are not approval. Push, merge and deploy need separate authorization.
 
 ## Contents
 
@@ -86,7 +90,7 @@ Clone once into the shared `.agents/skills` folder, then link it for the agents 
 | Agent | Global folder | Project folder |
 |---|---|---|
 | Codex | `~/.agents/skills` | `.agents/skills` |
-| OpenCode | `~/.agents/skills` (also reads `~/.claude/skills`) | `.agents/skills` |
+| OpenCode | `~/.config/opencode/skills` (also `~/.agents/skills`, `~/.claude/skills`) | `.agents/skills` |
 | Antigravity | `~/.gemini/config/skills` | `.agents/skills` |
 | Claude Code | `~/.claude/skills` | `.claude/skills` |
 
