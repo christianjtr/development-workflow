@@ -86,7 +86,7 @@ Before adding a dependency, changing a public contract, deleting or migrating da
 
 ### 2.3 Commit
 
-The user reviews the exact change before every commit. Follow the [commit gate](references/COMMIT-GATE.md): present a review snapshot (base commit, patch fingerprint, exact message), stop, and commit only the approved files after re-checking the snapshot.
+The user reviews the exact files, diff, checks and proposed commit message before every commit. Follow the [commit gate](references/COMMIT-GATE.md) to keep the base and fingerprint as internal verification state; do not ask the user to interpret or copy them. Report those values only when a mismatch needs the user's attention.
 
 Approval vocabulary:
 

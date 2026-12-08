@@ -1,103 +1,120 @@
-# development-workflow
+# Development workflow
 
-An [Agent Skill](https://agentskills.io) that gives coding agents a consistent, human-reviewed repository development workflow, reusable across projects. It works with any agent that supports `SKILL.md` skills, including Claude Code, Codex, OpenCode, and Antigravity.
+A skill is a set of instructions and reference files for an AI coding assistant. This one helps it work safely in a software project while keeping you in control. It works with agents that support [`SKILL.md`](https://agentskills.io), including Claude Code, Codex, OpenCode and Antigravity.
 
 <p align="center">
-  <img src="assets/development-workflow.jpeg" alt="Development workflow for coding agents: human-reviewed, consistent, reusable" width="90%">
+  <img src="assets/development-workflow.jpeg" alt="A human-reviewed development workflow for coding agents" width="90%">
 </p>
 
-It covers:
+## What this skill does
 
-- Repository discovery and task intake before any change.
-- Scope control: changes must support the requested outcome or agreed acceptance criteria; defer extras.
-- Lightweight Trunk-Based Development + GitHub Flow, with a default `<type>/<domain>/<short-description>` branch pattern.
-- Conventional Commits as the default when a repository has no commit convention.
-- Project continuity files: `MEMORY.md`, `HANDOFF.md`, ADRs and lightweight decision records.
-- Non-overlapping ownership for parallel agents and worktrees.
-- A v1 commit gate for one developer and one local agent, with human approval bound to the reviewed patch; push, merge and deploy need separate authorization.
-- Research for examples when the approach is unclear; pivot the approach only with approval.
+It guides an agent to:
 
-## Workflow
+- Inspect the repository and preserve your existing work.
+- Keep each task focused on the outcome you requested.
+- Ask before choices that could change behavior, data, security or architecture, or be hard to undo.
+- Validate changes and explain what changed.
+- Get your approval before every commit.
 
-```mermaid
-sequenceDiagram
-  actor User
-  participant Agent
+The **v1 commit gate** is designed for one developer and one agent working locally. You are the reviewer. The separate guide for parallel work is optional guidance; it does not add team or PR review automation.
 
-  Agent->>Agent: Inspect repo, memory, git
-  alt Consequential decision is unresolved
-    Agent->>User: Focused question and recommendation
-    User-->>Agent: decide / revise scope / stop
-  else Clear, reversible task
-    Agent->>Agent: State assumptions if useful, then proceed
-  end
-  Agent->>Agent: Branch and implement
-  opt Research
-    Agent->>Agent: Examples in repo, then docs
-    Agent->>User: Findings
-  end
-  alt Pivot
-    Agent->>User: Why it failed, alternative
-    User-->>Agent: pivot / keep going / stop
-  end
-  alt Hard-to-reverse action is not authorized
-    Agent->>User: Ask before acting
-    User-->>Agent: approve / stop
-  end
-  Agent->>Agent: Validate
-  Agent->>User: Review (diff, files, checks, base SHA, patch fingerprint, message)
-  User-->>Agent: commit / except / split / changes requested
-  opt Push authorized
-    User-->>Agent: push / merge / deploy
-  end
-```
+## How it works
 
-A task follows the **routine path** when its outcome and scope are clear, no consequential decision is open, and the work is reversible; proceed without plan approval. Pause only for a missing decision that affects behavior, scope, security, data or architecture, or for a hard-to-reverse action the user has not authorized. Task size alone does not trigger a pause. Larger but fully specified work can get a brief plan without an extra approval round. **Research** looks for examples (this repo, then docs) without changing direction. A **pivot** changes the implementation approach for the same outcome and requires the user's decision.
+1. Tell the agent the outcome you want.
+2. The agent reads the project instructions and checks the current Git state so it does not overwrite existing work.
+3. It follows the project's conventions, makes the change and runs relevant checks.
+4. Before committing, it shows you the files changed, the checks run and the exact change it wants to save.
+5. You approve that change with `commit`. If anything in the reviewed change changes, the agent asks you to review it again.
 
-For the v1 commit gate, the human reviews the exact change before each commit. Approval is bound to the base commit, a SHA-256 **patch fingerprint** (including the selected new, modified, deleted and binary files), and the exact proposed commit message. Any change to the base, patch or message expires approval.
+## Quick start
 
-The agent fingerprints the patch for the review, again just before committing, and again after the commit (`git diff` against the parent, not `git show`). If the snapshot does not match, it stops and asks again. `commit except <files>` drops those files, fingerprints the smaller patch, and commits that new snapshot — no second `commit`.
+### Install with the skills CLI (recommended)
 
-The commit uses `git commit --only -- <approved files>`, so other staged files stay uncommitted. Say `commit` or `commit as proposed` to approve the snapshot. `commit except <files>` approves the reduced snapshot. With no snapshot on screen, `commit` means show the review, not approve it. `ok` / `lgtm` / `sigue` / `go ahead` alone are not approval. Push, merge and deploy need separate authorization.
-
-Full procedure: [`references/COMMIT-GATE.md`](references/COMMIT-GATE.md).
-
-## Contents
-
-```text
-SKILL.md                            # The skill: rules and workflow
-CHANGELOG.md                        # Workflow decisions and notable changes
-LICENSE                             # MIT
-assets/development-workflow.jpeg    # README hero image
-references/COMMIT-GATE.md           # Exact review snapshot and commit steps
-references/CONVENTIONS.md           # Branch and commit examples
-references/CONTINUITY.md            # Memory, handoff and decision records
-references/PARALLEL-WORK.md        # Non-overlapping parallel work
-references/ADR-template.md          # Architecture Decision Record
-references/DECISION-template.md     # Lightweight product/technical decision
-references/HANDOFF-template.md      # Operational handoff checkpoint
-```
-
-## Install
-
-### With the skills CLI
-
-Install the latest version from the default branch:
+From your project directory, run:
 
 ```sh
 npx skills add christianjtr/development-workflow
 ```
 
-To pin a release, append its Git tag to the repository name, for example `@vX.Y.Z`.
+This installs the latest version. To pin a release, append its Git tag, for example `@vX.Y.Z`.
 
-### Manual installation
+### Ask your agent for a task
 
-Clone once into the shared `.agents/skills` folder, then link it for the agents that use a different folder.
+Describe the outcome in your own words, for example: “Add a clear error message when the form is submitted with a missing email address.”
 
-| Agent | Global folder | Project folder |
+The agent checks the repository, makes the change, runs relevant checks and shows you a review before committing. For a clear, reversible task it proceeds without asking you to approve a plan first.
+
+## How commit approval works
+
+Before each commit, the agent shows you the changed files, the diff, checks run and proposed commit message. Internally, it records the base and a patch fingerprint to check that the reviewed change has not drifted.
+
+You do not need to read, copy or compare those values. The agent does not report matching hashes during normal work. Reply `commit` or `commit as proposed` to approve the files, diff and message shown. If the base, files, changes or message no longer match after review, approval expires; the agent tells you and asks you to review the updated change. `commit except <files>` excludes those files and fingerprints the smaller patch.
+
+The fingerprint is a drift check, not a security lock. After approval, the agent uses `git add -N` to register new files and `git commit --only` to keep unrelated staged files out; you do not need to run these commands yourself.
+
+Approving a commit does not approve a push, pull request (PR), merge, release or deployment. Each needs separate authorization.
+
+The [commit gate guide](references/COMMIT-GATE.md) explains the exact steps.
+
+## Technical architecture
+
+Agents start with `SKILL.md`, which contains the core workflow and links to reference guides to read only when needed. `references/COMMIT-GATE.md` has the full steps for commit approval and fingerprint checks.
+
+```mermaid
+sequenceDiagram
+  actor Human
+  participant Agent
+  participant Git
+
+  Human->>Agent: Describe the outcome
+  Agent->>Git: Inspect, change and validate
+  Agent->>Human: Show files, checks and proposed commit message
+  Human->>Agent: Approve with "commit"
+  Agent->>Git: Recheck snapshot and commit approved files
+  opt Separate authorization
+    Human->>Agent: Authorize push, pull request, merge or deployment
+    Agent->>Git: Publish or integrate
+  end
+```
+
+## Beginner glossary
+
+| Term | Meaning |
+|---|---|
+| **Agent Skill** | Instructions and supporting files that teach a coding agent how to handle a type of task. |
+| **Agent** | The coding assistant working in your repository. |
+| **Git** | A version-control tool that records changes, commits and branches. |
+| **Scope** | What a task includes and excludes. The agent should defer unrelated extras instead of silently adding them. |
+| **Branch** | A separate line of work. It lets you review a change before it is combined with the main code. |
+| **Commit** | A saved snapshot of changes in Git. |
+| **Base commit** | The starting commit used to calculate the proposed change. |
+| **Patch fingerprint** | An internal short checksum the agent uses to detect whether the reviewed change has drifted. It is the first 12 characters of SHA-256. You do not need to calculate or compare it; it is not a security lock. |
+| **Pull request (PR)** | A request to review and combine a branch with another branch, usually `main`. |
+| **Conventional Commit** | A predictable commit-message format, such as `docs(workflow): explain approvals`. It is only the default when your repository has no convention. |
+| **ADR** | An Architecture Decision Record: a short note explaining an important technical decision and why it was made. |
+| **Handoff** | A short status note that helps you or another agent continue work later. |
+
+## More detailed guides
+
+Read these only when the task needs them:
+
+- [Branch and commit examples](references/CONVENTIONS.md)
+- [Project memory, handoffs and decision records](references/CONTINUITY.md)
+- [Parallel work and file ownership](references/PARALLEL-WORK.md)
+- [ADR template](references/ADR-template.md)
+- [Lightweight decision template](references/DECISION-template.md)
+- [Handoff template](references/HANDOFF-template.md)
+
+## Manual installation (optional)
+
+The skills CLI is the simplest way to install the skill. A manual install clones the whole repository and is useful if you want to manage a local checkout yourself.
+
+**Global** means the skill is available in all your projects; **project** means it is available only in one repository. A symbolic link (a filesystem shortcut) lets an agent-specific folder point to the same checkout.
+
+| Agent | Global skills folder | Project skills folder |
 |---|---|---|
 | Codex | `~/.agents/skills` | `.agents/skills` |
-| OpenCode | `~/.config/opencode/skills` (also `~/.agents/skills`, `~/.claude/skills`) | `.agents/skills` |
+| OpenCode | `~/.config/opencode/skills` (also reads `~/.agents/skills` and `~/.claude/skills`) | `.agents/skills` |
 | Antigravity | `~/.gemini/config/skills` | `.agents/skills` |
 | Claude Code | `~/.claude/skills` | `.claude/skills` |
 
@@ -113,11 +130,11 @@ mkdir -p ~/.claude/skills && ln -s ~/.agents/skills/development-workflow ~/.clau
 mkdir -p ~/.gemini/config/skills && ln -s ~/.agents/skills/development-workflow ~/.gemini/config/skills/development-workflow
 ```
 
-Skip the links for agents you don't use.
+Create links only for agents you use.
 
-### For a single project
+### For one project
 
-Run from the project root:
+Run these commands from the project root:
 
 ```sh
 mkdir -p .agents/skills
@@ -127,20 +144,23 @@ git clone https://github.com/christianjtr/development-workflow.git .agents/skill
 mkdir -p .claude/skills && ln -s ../../.agents/skills/development-workflow .claude/skills/development-workflow
 ```
 
-To share it with everyone working on the project, commit it without its `.git` folder, or add it as a git submodule.
+To share the manual install with your team, commit it without the nested `.git` folder or add it as a Git submodule.
 
-### Update / uninstall
+## Update or uninstall a manual install
 
-Before uninstalling, check for local changes or custom files in the skill directory; the command below permanently deletes them.
+To update a global manual checkout:
 
 ```sh
-git -C ~/.agents/skills/development-workflow pull   # update
-rm -rf ~/.agents/skills/development-workflow        # uninstall, then remove the links
+git -C ~/.agents/skills/development-workflow pull
 ```
 
-## Usage
+Before uninstalling, check for local changes or custom files. The removal command permanently deletes the checkout:
 
-Agents load the skill automatically when a task matches its description (planning or implementing changes, branching, commits, handoffs, decisions, review). You can also ask for it by name, for example `/development-workflow` in Claude Code.
+```sh
+rm -rf ~/.agents/skills/development-workflow
+```
+
+Also remove any symbolic links you created.
 
 ## License
 
