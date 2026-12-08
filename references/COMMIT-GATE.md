@@ -11,12 +11,13 @@ After implementation and validation:
 1. Run `git status` and identify all modified, deleted and untracked files.
 2. Inspect the full diff, including new files (an ordinary diff does not show untracked files).
 3. Separate current-task changes from pre-existing user changes. If a file contains both, stop and ask; do not commit the mix.
-4. Check for secrets, unrelated edits and generated artifacts.
-5. Build the review snapshot:
+4. Check for secrets, unrelated edits and generated artifacts. Do not print secret values.
+5. If required checks for this change are `failed` or `not run`, say so in the review. Do not treat the snapshot as ready for `commit` until those checks pass or the user explicitly accepts the risk.
+6. Build the review snapshot:
    - **Base:** `git rev-parse HEAD`. In a repository with no commits, the base is the empty tree, `git hash-object -t tree /dev/null`.
    - **Fingerprint:** run the command in Section 4 on the selected files.
    - **Message:** the exact proposed commit message, including any trailer lines (such as `Co-Authored-By`) the agent or a hook will append.
-6. Present a short review: branch, `git diff --stat`, every changed, created and deleted file with its purpose, validation actually run, and the exact proposed message. The user reviews the files and diff, not the base SHA or fingerprint; keep those as internal verification state. Do not report matching values during normal work. The full diff belongs in the user's editor, not in chat.
+7. Present a short review: branch, `git diff --stat`, every changed, created and deleted file with its purpose, validation actually run, and the exact proposed message. The user reviews the files and diff, not the base SHA or fingerprint; keep those as internal verification state. Do not report matching values during normal work. The full diff belongs in the user's editor, not in chat.
 
 Then stop. Do not stage, commit, amend, rebase, merge or push while waiting. Keep the snapshot in the current review context, not in a persistent approval file. Do not ask the user to read, copy or compare the base SHA or fingerprint.
 

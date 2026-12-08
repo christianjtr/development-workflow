@@ -1,6 +1,6 @@
 # Development workflow
 
-A skill is a set of instructions and reference files for an AI coding assistant. This one helps it work safely in a software project while keeping you in control. It works with agents that support [`SKILL.md`](https://agentskills.io), including Claude Code, Codex, OpenCode and Antigravity.
+A skill is a set of instructions and reference files for an AI coding assistant. This one helps it work safely in a software project while keeping you in control. It works with agents that support [`SKILL.md`](https://agentskills.io), including Claude Code, Codex, OpenCode, Antigravity and Cursor.
 
 <p align="center">
   <img src="assets/development-workflow.jpeg" alt="A human-reviewed development workflow for coding agents" width="90%">
@@ -23,7 +23,7 @@ The **v1 commit gate** is designed for one developer and one agent working local
 ## How it works
 
 1. Tell the agent the outcome you want. Start with `@development-workflow` (or the agent's `skill` tool) so it loads the full skill, not only the advertised name and description.
-2. The agent reports the current branch and any pre-existing changes. If it is on `main` (or the default branch), it proposes a task branch and waits for `ok` before editing.
+2. The agent runs Git, then reports the current branch and any pre-existing changes once. If it is on `main` (or the default branch), it proposes a task branch and waits for `ok` before editing.
 3. It follows the project's conventions, makes the change and runs relevant checks.
 4. Before committing, it shows you the files changed, the checks run and the exact change it wants to save.
 5. You approve that change with `commit`. If anything in the reviewed change changes, the agent asks you to review it again.
@@ -35,14 +35,14 @@ The **v1 commit gate** is designed for one developer and one agent working local
 From your project directory, run:
 
 ```sh
-npx skills add christianjtr/development-workflow
+npx skills add christianjtr/development-workflow@vX.Y.Z
 
 # Or
 
-pnpm dlx skills add christianjtr/development-workflow
+pnpm dlx skills add christianjtr/development-workflow@vX.Y.Z
 ```
 
-This installs the latest version. To pin a release, append its Git tag, for example `@vX.Y.Z`; the current version is the top entry in CHANGELOG.md.
+Replace `vX.Y.Z` with the top version in CHANGELOG.md. Omitting the tag installs the latest default branch, which is not a tagged release.
 
 ### Ask your agent for a task
 
@@ -50,9 +50,15 @@ Start with `@development-workflow` so the agent loads the full instructions. The
 
 The agent reports the branch and Git status first. If it is on the default branch, reply `ok` to the proposed name; that accepts the branch, not a commit. Then it makes the change, runs relevant checks and shows you a review before committing. For a clear, reversible task it proceeds without asking you to approve a plan first.
 
-To keep the same Git gate in clones even when the skill is not invoked, copy the block in [Git preflight for `AGENTS.md`](references/AGENTS-PREFLIGHT.md) into the project's `AGENTS.md` or `CLAUDE.md`. OpenCode loads those files automatically and combines them; it does not resolve conflicts.
+Do not copy or merge this skill into the host project's `AGENTS.md`. Install the skill and start tasks with `@development-workflow`. The host `AGENTS.md` stays the project's own instructions; the agent reads it and does not edit it unless you ask. See [Git preflight (skill reference)](references/AGENTS-PREFLIGHT.md).
 
-These instructions guide the agent; they do not lock the default branch. If integrating directly to `main` must be impossible, enable branch protection and required pull requests.
+## Hardening
+
+This skill is instructions. It does not lock Git.
+
+- Pin the install to `@vX.Y.Z` from CHANGELOG.md. This repository is a personal GitHub account; omitting the tag follows the default branch, not a tagged release.
+- In the agent host (Cursor, OpenCode, Claude Code and others), require approval for shell or Git commands that write. Do not auto-approve them.
+- If integrating directly to `main` must be impossible, enable branch protection and required pull requests.
 
 ## How commit approval works
 
@@ -83,7 +89,8 @@ sequenceDiagram
   participant Git
 
   Human->>Agent: Describe the outcome
-  Agent->>Git: Report branch and WIP
+  Agent->>Git: Inspect status and branch
+  Agent->>Human: Report branch and WIP
   opt On default branch
     Agent->>Human: Propose a task branch
     Human->>Agent: Accept with "ok"
@@ -120,7 +127,7 @@ sequenceDiagram
 
 Read these only when the task needs them:
 
-- [Git preflight for `AGENTS.md`](references/AGENTS-PREFLIGHT.md)
+- [Git preflight (skill reference; do not paste into host `AGENTS.md`)](references/AGENTS-PREFLIGHT.md)
 - [Branch and commit examples](references/CONVENTIONS.md)
 - [Project memory, handoffs and decision records](references/CONTINUITY.md)
 - [Parallel work and file ownership](references/PARALLEL-WORK.md)
@@ -140,6 +147,7 @@ The skills CLI is the simplest way to install the skill. A manual install clones
 | OpenCode | `~/.config/opencode/skills` (also reads `~/.agents/skills` and `~/.claude/skills`) | `.opencode/skills` (also `.agents/skills`) |
 | Antigravity | `~/.gemini/config/skills` | `.agents/skills` |
 | Claude Code | `~/.claude/skills` | `.claude/skills` |
+| Cursor | User Agent Store (`skills/`) | `.cursor/skills` |
 
 In the commands below, replace `vX.Y.Z` with the latest version in CHANGELOG.md.
 
@@ -151,6 +159,8 @@ git clone --depth 1 --branch vX.Y.Z https://github.com/christianjtr/development-
 
 # Claude Code
 mkdir -p ~/.claude/skills && ln -s ~/.agents/skills/development-workflow ~/.claude/skills/development-workflow
+# OpenCode
+mkdir -p ~/.config/opencode/skills && ln -s ~/.agents/skills/development-workflow ~/.config/opencode/skills/development-workflow
 # Antigravity
 mkdir -p ~/.gemini/config/skills && ln -s ~/.agents/skills/development-workflow ~/.gemini/config/skills/development-workflow
 ```
@@ -174,7 +184,7 @@ git clone --depth 1 --branch vX.Y.Z https://github.com/christianjtr/development-
 mkdir -p .claude/skills && ln -s ../../.agents/skills/development-workflow .claude/skills/development-workflow
 ```
 
-To share the manual install with your team, commit it without the nested `.git` folder or add it as a Git submodule. Copy the [Git preflight](references/AGENTS-PREFLIGHT.md) into `AGENTS.md` so the branch gate still applies when the skill is not invoked.
+To share the manual install with your team, commit it without the nested `.git` folder or add it as a Git submodule. Do not merge this skill into the host `AGENTS.md`. Invoke `@development-workflow` after install.
 
 ## Update or uninstall a manual install
 
