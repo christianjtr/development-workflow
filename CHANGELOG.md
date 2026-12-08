@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.0.3] - 2026-12-08
+
+### Fixed
+
+- Commit only the approved files (`git commit --only`) so extra staged files cannot ride along.
+- `commit except` recomputes the fingerprint on the remaining files and commits that snapshot.
+- Compute the patch fingerprint with a temporary index (`mktemp` + `git read-tree`, no copy of `.git/index`) and `openssl dgst -sha256` (works in worktrees; no `shasum`).
+- After a commit, hash `git diff HEAD^ HEAD`, not `git show`.
+- Pause when a file mixes user WIP and task edits.
+- Load the skill when the user asks to commit, push, merge or deploy.
+
+### Changed
+
+- Record the skill version in `SKILL.md` metadata (`1.0.3`).
+- Document OpenCode's primary global skills folder.
+- Explain `--only`, `commit except` and fingerprint re-hashing in the README.
+- Treat `/commit` as `commit`. With no snapshot on screen, it means present the review, not approval.
+
 ## [1.0.2] - 2026-12-08
 
 ### Changed
