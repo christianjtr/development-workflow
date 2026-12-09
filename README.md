@@ -9,6 +9,12 @@ A skill is a set of instructions and reference files for an AI coding assistant.
   <img src="assets/development-workflow.jpeg" alt="A human-reviewed development workflow for coding agents" width="95%">
 </p>
 
+## Motivation
+
+While improving my own GitHub repositories with coding agents, I kept running into the same problems. They jump straight into coding, commit without a proper review, or leave the repo hard to pick up in the next session.
+
+This skill is the workflow I built to fix that. The agent checks Git state and agrees on a branch before editing, shows you the exact change before every commit, and leaves notes so the next session can continue where this one stopped. It is plain instructions, not a plugin or a tool, so it stays easy to read, change, and drop.
+
 ## What this skill does
 
 It guides an agent to:
