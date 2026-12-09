@@ -27,7 +27,7 @@ See [SKILL.md Section 2.3](../SKILL.md#23-commit).
 
 ## 3. After approval
 
-The approved files are the reviewed set, minus any `commit except` files.
+The approved files are the reviewed set, minus any `commit except` files, plus any file the `commit with` change touches. For both, the approved fingerprint is the one recomputed after applying the reply.
 
 1. If any approved file mixes pre-existing user edits with this task, stop and ask.
 2. Recompute the fingerprint on the approved files. Confirm it equals the approved fingerprint, the base is unchanged, and the message is unchanged.
@@ -70,4 +70,4 @@ The output is the fingerprint: the first 12 hex characters of the SHA-256.
 - Use a temporary index (`mktemp` + `git read-tree`). Do not copy `.git/index`; that path is wrong in a worktree.
 - `-r` makes `openssl` print only the digest, the same way in OpenSSL and LibreSSL.
 - Fixed `a/` `b/` prefixes keep the hash the same when the user sets `diff.mnemonicPrefix` or `diff.noprefix`.
-- Use the same command for the review, for `commit except`, and just before committing.
+- Use the same command for the review, for `commit except` and `commit with`, and just before committing.

@@ -51,7 +51,7 @@ npx skills add christianjtr/development-workflow@vX.Y.Z
 pnpm dlx skills add christianjtr/development-workflow@vX.Y.Z
 ```
 
-Replace `vX.Y.Z` with the top version in CHANGELOG.md. Omitting the tag installs the latest default branch, which is not a tagged release.
+Replace `vX.Y.Z` with the latest released version in CHANGELOG.md (not `Unreleased`). Omitting the tag installs the latest default branch, which is not a tagged release.
 
 ### Ask your agent for a task
 
@@ -81,7 +81,7 @@ The [Snyk audit on skills.sh](https://www.skills.sh/christianjtr/development-wor
 
 Before each commit, the agent shows you the changed files, the diff, checks run, and proposed commit message. Internally, it records the base and a patch fingerprint to ensure the reviewed change hasn't drifted.
 
-You do not need to read, copy or compare those values. The agent does not report matching hashes during normal work. Reply `commit` or `commit as proposed` to approve the files, diff and message shown. If the base, files, changes or message no longer match after review, approval expires; the agent tells you and asks you to review the updated change. `commit except <files>` excludes those files and fingerprints the smaller patch.
+You do not need to read, copy or compare those values. The agent does not report matching hashes during normal work. Reply `commit` or `commit as proposed` to approve the files, diff and message shown. If the base, files, changes or message no longer match after review, approval expires; the agent tells you and asks you to review the updated change. `commit except <files>` excludes those files and fingerprints the smaller patch. `commit with <change>` applies a change already shown word for word, such as a proposed option, and commits the result.
 
 The fingerprint is a drift check, not a security lock. After approval, the agent uses `git add -N` to register new files and `git commit --only` to keep unrelated staged files out; you do not need to run these commands yourself.
 

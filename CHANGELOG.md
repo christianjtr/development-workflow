@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- Discovery: run the validating checks before the first edit and report existing failures as pre-existing.
+- Implementation: check the official documentation for the installed version before using a library or framework API the repository does not already use.
+- Continuity: every document states its status; planned or untested work is never described as done.
+- Approval vocabulary: `commit with <change>` applies a change already shown word for word and commits the result without a second review.
+
+### Changed
+
+- Change-set review also looks for outdated docs, not only missing ones.
+
 ## [1.0.11] - 2026-12-08
 
 ### Fixed
