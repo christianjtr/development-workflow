@@ -14,6 +14,8 @@ Read this when a repository needs persistent project documentation, or when crea
 
 Do not create all of these files mechanically. Establish only the structure that is useful for the project, and avoid duplicating information.
 
+In every document, state the status (proposed, accepted, implemented, tested, deployed). Never describe planned or untested work as done.
+
 ## Project instructions
 
 Keep repository-wide agent instructions stable and concise: coding conventions, architecture boundaries, testing commands, Git rules and documentation expectations. Do not use the instruction file as a task diary or a copy of the project memory. Do not create a competing instruction file when an established one already serves this purpose. This skill does not copy or merge into a host project's `AGENTS.md`; it is loaded as a skill and read via `SKILL.md`.
