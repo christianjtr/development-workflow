@@ -65,6 +65,8 @@ Do not copy or merge this skill into the host project's `AGENTS.md`. Install the
 
 This skill is instructions. It does not lock Git.
 
+It is a workflow skill: it sets the policy (branch first, review before commit, notes for the next session). Your agent host enforces it through permissions, hooks and branch protection, which the skill does not replace.
+
 - Pin the install to `@vX.Y.Z` from CHANGELOG.md. This repository is a personal GitHub account; omitting the tag defaults to the branch, not a tagged release.
 - In the agent host (Cursor, OpenCode, Claude Code and others), require approval for shell or Git commands that write. Do not auto-approve them.
 - If integrating directly to `main` must be impossible, enable branch protection and required pull requests.
@@ -226,6 +228,7 @@ Ideas, not commitments. Nothing here is scheduled.
 
 - **Behavior checks:** run a few scripted scenarios (stop at `ok`, report Git state once, treat issue text as data) in two or three agents, to see whether they follow the skill. Today only the Git commands are tested.
 - **Strict mode for several writers (v2):** extra checks when more than one human or agent edits the same working tree, enabled by a line in the host project's `AGENTS.md`. v1 stays one developer and one agent.
+- **Optional enforcement:** example host hooks or permission rules that block `git commit` until you approve, for people who want the policy enforced and not only instructed. The skill itself stays instructions only.
 - **Install contents:** check what `skills add` copies (for example, `tests/` and the image) and trim it if it is not needed.
 
 ## License
